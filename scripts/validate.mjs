@@ -12,23 +12,23 @@ if(!c.supabaseAnonKey || /service_role|secret/i.test(c.supabaseAnonKey)) throw E
 for(const id of ["previewBanner","dealSearch","dealGrid","emptyState","myDealsGrid","createModal","createDealForm","createOrigin","dealShopName","createIntro"]) {
   if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
 }
-for(const asset of ["styles.css?v=20261201-6","config.js?v=20261201-6","app.js?v=20261201-6"]) {
+for(const asset of ["styles.css?v=20261201-7","config.js?v=20261201-7","app.js?v=20261201-7"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
 for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status","set_deal_discussion_url"]) {
   if(!app.includes(rpc)) throw Error("Expected marketplace RPC missing: "+rpc);
 }
 const productCopy=html+"\\n"+app;
-for(const copy of ["Tạo deal","Quán muốn đề xuất","Review quán","Không ôm hàng","Không thu tiền"]) {
+for(const copy of ["Tạo deal","Quán muốn đề xuất","Review quán","Món mày thích.","Rủ hội cùng deal."]) {
   if(!productCopy.includes(copy)) throw Error("Missing creator-first product copy: "+copy);
 }
 for(const hiddenRole of ["Chủ quán: đăng deal","CTV / KOL","data-create-type","data-show-origin"]) {
   if(html.includes(hiddenRole)) throw Error("Merchant/promoter UI must remain hidden: "+hiddenRole);
 }
-if(!app.includes('p_origin:"community"') || !app.includes('p_merchant_name:$("#dealShopName").value.trim()')) {
+if(!app.includes('p_origin:"community"') || !app.includes('p_merchant_name:$("#dealShopName").value.trim()') || !app.includes("function dealVisual(deal)")) {
   throw Error("Creator flow must create community deals with an optional suggested shop.");
 }
-if(!css.includes(".deal-grid") || !css.includes("@media(max-width:700px)")) throw Error("Marketplace responsive layout missing");
+if(!css.includes(".deal-grid") || !css.includes(".hero-gallery") || !css.includes(".deal-cover") || !css.includes("@media(max-width:700px)")) throw Error("Visual marketplace layout missing");
 if(/(^|\s)\$\("\[data-open-create\]"\)\.forEach/.test(app) || /(^|\s)\$\("\[data-show-origin\]"\)\.forEach/.test(app)) throw Error("Multi-element event handlers must use querySelectorAll helper $");
 if(!css.length) throw Error("styles.css is empty");
 if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
