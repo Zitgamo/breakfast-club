@@ -1,69 +1,89 @@
-# Breakfast Club
+# Breakfast Club — Community Deal Platform
 
-Breakfast Club connects people who share the same local food need with a nearby restaurant. It does not sell food, accept orders, collect money, buy inventory, deliver meals, or manage the transaction. Customers and restaurants decide directly whether to proceed and on what terms.
+Breakfast Club is a two-sided deal-discovery platform. People with a shared need can propose a deal and become its deal steward; merchants can publish an offer to move stock or create demand. Other members can discover deals and register interest.
 
-## Current pilot
+**The person who proposes a community deal is responsible for developing it.** They find the supplier, gather interested people and negotiate directly. Breakfast Club provides the publishing, discovery and interest-counting infrastructure.
 
-- First campaign: breakfast phở, with a default threshold of 10 anonymous interest signals.
-- Community suggestions for dishes and a one-device/one-vote poll for the following day.
-- A seven-day proposed menu board. Every initial menu item is marked as proposed, not as a confirmed restaurant offering.
-- Menu status can be updated by an admin only after checking with the restaurant: proposed, available, sold out, or weekend-only.
-- A 7:30 AM community poll measures whether that is a useful time to aggregate demand. It is not an order deadline or delivery promise.
-- Public participation stores a random browser UUID and limited preference/dish data. No name, phone, email, address, payment details, or customer account is requested.
-- Public views expose aggregate counts and menu ideas, not visitor tokens or individual records.
+## What the platform does
+
+- **Community-originated deals:** any member can create an idea, set a target group size, share an indicative desired price and become the deal steward.
+- **Merchant-originated offers:** a restaurant or supplier can publish its own offer, including the merchant name, offer terms, available quantity and expiry.
+- **Discovery:** search by title, category, supplier or area; filter community ideas and merchant offers.
+- **Interest signals:** members can indicate interest once per deal per browser token. This is not an order, reservation or payment commitment.
+- **Deal steward workspace:** the creator can update the deal stage from the same browser that created it.
+- **Anonymous by default:** no customer name, phone number, email, home address, payment or account is required for interest or community deal creation.
+
+## What Breakfast Club does not do
+
+- Does not sell goods or food.
+- Does not accept or aggregate binding orders.
+- Does not collect money, deposits or payments.
+- Does not buy, store or hold inventory.
+- Does not arrange or perform delivery.
+- Does not negotiate on behalf of the creator.
+- Does not guarantee that a merchant offer, price or stock is real.
+- Does not settle disputes between buyers and merchants.
+
+A deal card and its interest count are discovery signals only. The deal creator and each interested participant communicate and transact directly with the supplier if they independently choose to do so.
+
+## Deal types
+
+### Community idea
+The creator describes a need, category, area and target group size. The target price is indicative only. The creator is the deal steward and leads supplier outreach and negotiation.
+
+### Merchant offer
+A merchant-originated post contains the supplier name and the terms they choose to publish. The website labels the information as supplier-provided; members should confirm availability and terms directly with the supplier before transacting.
+
+## Deal stages
+
+- **Đang tìm người:** the creator is gathering interest.
+- **Đang thương lượng:** the creator is discussing terms with a supplier.
+- **Đã kết nối:** the creator reports that the supplier and interested group have been connected. It does not indicate that Breakfast Club completed a sale.
+- **Tạm dừng:** the creator paused development.
+- **Đã kết thúc:** the creator closed the listing.
 
 ## Supabase setup
 
-1. Create a Supabase project.
-2. For a new project, run `supabase/schema.sql` in SQL Editor.
-3. Apply migrations in order:
+1. Configure `config.js` with the Supabase Project URL and anon/publishable key. Never commit a service-role or secret key.
+2. New projects should apply `supabase/schema.sql`, the documented legacy upgrades, and then migrations in timestamp order.
+3. Existing production project migrations through 2026-12-01:
    - `supabase/migrations/20261201140542_ops_test_markers.sql`
    - `supabase/migrations/20261201180000_community_menu_feedback.sql`
    - `supabase/migrations/20261201183000_menu_rolling_fallback.sql`
    - `supabase/migrations/20261201184500_attribute_initial_dish_feedback.sql`
    - `supabase/migrations/20261201190000_menu_partial_week_preservation.sql`
    - `supabase/migrations/20261201191500_validate_menu_status_updates.sql`
-5. For an existing project already running v1-v4, apply the migration files above in timestamp order. They are additive and do not delete existing signups or poll votes.
-5. In Project Settings → API, put the Project URL and anon/publishable key in `config.js`. Never put a service-role/secret key in this repository.
-6. GitHub Pages deploys from the repository root on pushes to `main`. Keep Pages source set to GitHub Actions.
+   - `supabase/migrations/20261201203000_deal_marketplace.sql`
+   - `supabase/migrations/20261201204500_owner_deal_workspace.sql`
+4. GitHub Pages deploys from repository root on pushes to `main`; Pages source must remain GitHub Actions.
 
-## Community flow
+## Anonymous ownership and privacy
 
-1. A visitor leaves an anonymous interest signal for the current dish and indicates whether they can visit the restaurant or would be interested if the restaurant offers delivery.
-2. Members suggest additional dishes and vote for the next day's dish. The same browser can change its vote; one vote per visitor token is stored per vote date.
-3. The weekly menu is a community proposal board. It does not mean a restaurant sells those dishes on those days.
-4. When the interest target is reached, the admin can connect the interested group with a restaurant. The group and restaurant talk directly and decide whether to transact.
-5. Admins update menu availability only after checking with the restaurant. Historical menu entries show only items whose availability status was confirmed/updated.
+- Deal creation generates a random owner token and stores it in local browser storage. That token is the capability to update the listing; it is not public.
+- Clearing browser storage or switching devices loses the creator's management capability. The listing remains visible, but the creator may no longer manage it.
+- Participant interest is keyed by a random browser UUID, with one interest record per browser token per deal.
+- Application tables have RLS enabled and direct public table grants revoked. Public interaction goes through narrowly scoped RPC functions.
+- Public read RPCs return only listing fields and aggregate interest counts. They never return creator tokens or visitor tokens.
+- Rate limits apply to public deal creation and joining.
 
-## What Breakfast Club does not do
+## Operational metrics
 
-- It does not accept food orders or act as a seller.
-- It does not collect payments or deposits.
-- It does not buy or hold inventory.
-- It does not arrange or perform delivery.
-- It does not guarantee restaurant availability, menu, price, or service time.
-- It does not handle refunds, order disputes, or food-quality claims.
+Do not treat raw interest signals as verified unique humans or binding demand. Useful early indicators include:
+- active deals with at least one interested person;
+- time from deal creation to first interest;
+- share of deals that reach their target group size;
+- number of creators who return to develop another deal;
+- direct creator-reported connection outcomes.
 
-The restaurant and each customer are responsible for their own direct discussion and any transaction they choose to make.
+## Legacy pilot modules
 
-## Abuse prevention and limitations
+The earlier Breakfast Pass, restaurant redemption, and weekly menu-vote modules remain in the database during this transition for backwards compatibility and data retention. They are no longer part of the current platform interface or positioning. Do not re-enable them as an order or fulfilment workflow without an explicit product decision.
 
-The v4 SQL applies server-side rate limits to public writes: at most 8 changed writes per visitor UUID per hour, plus global ceilings. Suggestion submissions and dish votes use the existing poll-write limit. Rate-limit accounting is atomic across concurrent requests.
+## Local validation
 
-These limits reduce accidental rapid toggling and simple bursts. They do not prove one browser token equals one human. A determined attacker can create new tokens, and shared devices may represent multiple people. Do not treat raw interest or vote counts as audited unique people.
+The CI workflow runs:
+- JavaScript syntax checks;
+- HTML/config/RPC contract checks;
+- responsive marketplace static checks.
 
-## Privacy and security
-
-- Public users cannot read application tables directly; RLS is enabled and public interaction goes through narrow RPC functions.
-- The browser token is a random UUID stored locally. Do not put it in URLs or logs.
-- Operator/admin actions require Supabase Auth and server-side role checks.
-- Never put a service-role key in frontend code.
-- Do not ask customers for contact details merely to register interest.
-
-## Preview mode
-
-If Supabase URL/key are absent, the site uses local browser-only preview data. Preview suggestions, votes and counters are not shared and must not be presented as real community demand.
-
-## Legacy functionality
-
-Earlier MVP versions included Breakfast Pass issuance/redemption and a restaurant desk. Those database objects and some operator code are retained for backward compatibility during the pilot, but they are not part of the current public Breakfast Club proposition. Do not use them to represent a live ordering or delivery service.
+The monitor workflow checks that the public homepage assets load and that the public deal-board RPC returns the expected shape.
