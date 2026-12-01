@@ -321,3 +321,64 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .owner-channel input:focus{outline:0;border-color:#789a75;box-shadow:0 0 0 3px #dce8d8}
 .owner-channel .text-action{padding:0 0 9px;white-space:nowrap}
 @media(max-width:700px){.owner-channel{align-items:stretch;flex-direction:column;gap:2px}.owner-channel .text-action{padding:7px 0 0}}
+
+
+/* Role-first entry: owners publish, promoters distribute */
+.role-first-hero{grid-template-columns:1fr 1fr;align-items:stretch;gap:38px}
+.role-first-hero .hero-copy{align-self:center}
+.role-hero .hero-actions .button{min-height:44px}
+.hero-roles{display:grid;grid-template-columns:1fr;gap:12px;align-content:center}
+.role-entry-card{min-width:0;padding:21px 23px;border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 8px 24px rgba(20,39,29,.045)}
+.role-entry-card .entry-kicker{font-size:8px;font-weight:800;letter-spacing:.13em;opacity:.78}
+.role-entry-card .entry-icon{font-size:25px;margin:11px 0 5px}
+.role-entry-card h2{margin:0 0 7px;font:800 22px/1.15 var(--display);letter-spacing:-.045em}
+.role-entry-card p{margin:0 0 14px;font-size:11px;line-height:1.55;max-width:440px;color:inherit;opacity:.77}
+.role-entry-card .button{width:100%;margin-top:15px;justify-content:space-between}
+.merchant-entry{background:var(--green);border-color:var(--green);color:#fff}
+.merchant-entry .entry-icon{filter:saturate(.85)}
+.merchant-entry .entry-kicker{color:#d9ee9b}
+.merchant-entry .button-light{background:#fff;color:var(--green);border-color:#fff}
+.promoter-entry{background:#fff;border-color:#dfe6dc}
+.promoter-entry .entry-kicker{color:var(--orange)}
+.promoter-entry .entry-icon{color:var(--orange)}
+.entry-tags,.entry-steps{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.entry-tags span{border:1px solid rgba(255,255,255,.24);border-radius:99px;padding:6px 8px;color:#e4eddf;font-size:8px;font-weight:700}
+.entry-steps{gap:8px;color:#64756a;font-size:9px}
+.entry-steps b{font-size:9px;color:var(--green)}
+.entry-steps span{color:#b1bbb2}
+.community-entry{max-width:1180px;margin:0 auto 68px;padding:17px 20px;border:1px solid var(--line);border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.community-entry>div{display:flex;flex-direction:column;gap:4px}
+.community-entry b{font:800 14px var(--display)}
+.community-entry span{font-size:10px;color:var(--muted)}
+.community-entry .button{min-height:39px}
+.deal-card-foot{align-items:flex-start;gap:10px}
+.deal-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.deal-share{min-height:34px;padding:0 10px;border:1px solid #cbd9c9;border-radius:7px;background:#edf3e9;color:var(--green);font-size:8px;font-weight:800;white-space:nowrap}
+.deal-share:hover{background:#e1ecd9}
+.deal-share:disabled{opacity:.6;cursor:wait}
+.deal-card-actions .deal-action{white-space:nowrap}
+@media(max-width:1000px){
+ .role-first-hero{gap:24px}
+ .role-entry-card{padding:18px}
+ .role-entry-card h2{font-size:19px}
+ .community-entry{margin-left:22px;margin-right:22px}
+}
+@media(max-width:700px){
+ .role-first-hero{display:flex;gap:19px;padding-top:34px}
+ .role-first-hero .hero-actions{grid-template-columns:1fr 1fr}
+ .role-first-hero .hero-actions .button{font-size:9px;padding:0 11px}
+ .hero-roles{grid-template-columns:1fr;gap:9px}
+ .role-entry-card{padding:17px;border-radius:12px}
+ .role-entry-card h2{font-size:19px}
+ .role-entry-card p{font-size:10px;margin-bottom:11px}
+ .role-entry-card .button{min-height:41px;margin-top:12px}
+ .community-entry{margin:0 16px 48px;padding:15px;align-items:flex-start;flex-direction:column}
+ .community-entry .button{width:100%}
+ .deal-card-foot{align-items:stretch;flex-direction:column}
+ .deal-card-actions{width:100%;justify-content:stretch}
+ .deal-card-actions .deal-action,.deal-card-actions .deal-share{flex:1}
+}
+@media(max-width:360px){
+ .role-first-hero .hero-actions{grid-template-columns:1fr}
+ .entry-steps{gap:5px;font-size:8px}
+}
