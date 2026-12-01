@@ -10,6 +10,7 @@ Breakfast Club is a two-sided deal-discovery platform. People with a shared need
 - **Merchant-originated offers:** a restaurant or supplier can publish its own offer, including the merchant name, offer terms, available quantity and expiry.
 - **Discovery:** search by title, category, supplier or area; filter community ideas and merchant offers.
 - **Interest signals:** members can indicate interest once per deal per browser token. This is not an order, reservation or payment commitment.
+- **External discussion channel:** deal creators can add a group-chat or contact URL. It is revealed to a member only after they register interest.
 - **Deal steward workspace:** the creator can update the deal stage from the same browser that created it.
 - **Anonymous by default:** no customer name, phone number, email, home address, payment or account is required for interest or community deal creation.
 
@@ -55,12 +56,14 @@ A merchant-originated post contains the supplier name and the terms they choose 
    - `supabase/migrations/20261201191500_validate_menu_status_updates.sql`
    - `supabase/migrations/20261201203000_deal_marketplace.sql`
    - `supabase/migrations/20261201204500_owner_deal_workspace.sql`
+   - `supabase/migrations/20261201210000_deal_discussion_channels.sql`
 4. GitHub Pages deploys from repository root on pushes to `main`; Pages source must remain GitHub Actions.
 
 ## Anonymous ownership and privacy
 
 - Deal creation generates a random owner token and stores it in local browser storage. That token is the capability to update the listing; it is not public.
 - Clearing browser storage or switching devices loses the creator's management capability. The listing remains visible, but the creator may no longer manage it.
+- A deal discussion URL is supplied by the creator and opens outside Breakfast Club. Verify the destination before sharing personal details or transacting.
 - Participant interest is keyed by a random browser UUID, with one interest record per browser token per deal.
 - Application tables have RLS enabled and direct public table grants revoked. Public interaction goes through narrowly scoped RPC functions.
 - Public read RPCs return only listing fields and aggregate interest counts. They never return creator tokens or visitor tokens.
