@@ -90,21 +90,14 @@ function renderStats(total,active){
   $("#statActive").textContent=Number(active||0).toLocaleString("vi-VN");
 }
 function normalizeVisualText(value){
-  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 }
 function dealVisual(deal){
   const words=normalizeVisualText([deal.title,deal.category,deal.description].join(" "));
-  if(/\\bpho\\b/.test(words)) return {theme:"cover-pho",icon:"🍜",label:"PHỞ",image:"https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
-  if(/ca phe|coffee|cafe/.test(words)) return {theme:"cover-coffee",icon:"☕",label:"CÀ PHÊ",image:"https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
-  const category=String(deal.category||"");
-  const styles={
-    "Ăn uống":{theme:"cover-food",icon:"🍜",label:"ĂN UỐNG"},
-    "Cà phê":{theme:"cover-coffee",icon:"☕",label:"CÀ PHÊ"},
-    "Thực phẩm":{theme:"cover-grocery",icon:"🥬",label:"THỰC PHẨM"},
-    "Hàng hóa":{theme:"cover-goods",icon:"📦",label:"HÀNG HÓA"},
-    "Dịch vụ":{theme:"cover-service",icon:"✨",label:"DỊCH VỤ"}
-  };
-  return {...(styles[category]||{theme:"cover-other",icon:"✳",label:"DEAL"}),image:""};
+  if(/\bpho\b/.test(words)) return {theme:"cover-pho",icon:"🍜",label:"MÓN ĂN",image:"https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
+  if(/ca phe|coffee|cafe/.test(words)) return {theme:"cover-coffee",icon:"☕",label:"ĐỒ UỐNG",image:"https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
+  if(deal.category==="Đồ uống") return {theme:"cover-coffee",icon:"🥤",label:"ĐỒ UỐNG",image:""};
+  return {theme:"cover-food",icon:"🍜",label:"MÓN ĂN",image:""};
 }
 function renderDealCard(deal){
   const isMine=Boolean(readOwners()[deal.id]);
@@ -112,6 +105,7 @@ function renderDealCard(deal){
   const target=Math.max(1,Number(deal.target_people||10));
   const progress=Math.min(100,Math.round(count/target*100));
   const isClosed=["closed","paused","connected"].includes(deal.status);
+  const isDrink=deal.category==="Đồ uống";
   const hasShop=Boolean(deal.merchant_name);
   const visual=dealVisual(deal);
   const compactStatus=({
@@ -129,10 +123,10 @@ function renderDealCard(deal){
         ? '<button class="deal-action deal-action-disabled" type="button" disabled>Đã đóng</button>'
         : '<button class="deal-action" type="button" data-join-deal="'+esc(deal.id)+'">Quan tâm <span>→</span></button>';
   const review=deal.description
-    ? '<div class="deal-review"><span class="review-mark">“</span><div><small>REVIEW NGƯỜI TẠO</small><p>'+esc(deal.description)+'</p></div></div>'
+    ? '<div class="deal-review"><span class="review-mark">“</span><div><small>GÓC NHÌN NGƯỜI ĐỀ XUẤT · CHƯA XÁC MINH</small><p>'+esc(deal.description)+'</p></div></div>'
     : '';
   const shop=hasShop
-    ? '<div class="deal-shop"><span>📍</span><b>'+esc(deal.merchant_name)+'</b></div>'
+    ? '<div class="deal-shop"><small>'+(isDrink?'BRAND':'QUÁN ĐỀ XUẤT')+'</small><b>'+esc(deal.merchant_name)+'</b></div>'
     : '';
   const discussion=deal.joined_by_me && deal.discussion_url
     ? '<a class="discussion-link" href="'+esc(deal.discussion_url)+'" target="_blank" rel="noopener noreferrer">Nhóm trao đổi ↗</a>'
@@ -183,7 +177,7 @@ function renderMyDeals(){
   host.innerHTML=items.map(item=>{
     const token=ownerMap[item.id];
     const options=["gathering","negotiating","connected","paused","closed"].map(status=>'<option value="'+status+'" '+(item.status===status?"selected":"")+'>'+statusLabel(status)+'</option>').join("");
-    return '<article class="my-deal-card"><div class="my-deal-top"><span class="origin-badge community-badge">DEAL TAO KHỞI XƯỚNG</span><span class="my-deal-interest">'+Number(item.interest_count||0)+' lượt quan tâm</span></div><h3>'+esc(item.title)+'</h3><p>'+esc(item.area_label)+' · '+esc(item.category)+'</p>'+(item.merchant_name?'<p class="my-deal-shop">Quán đề xuất: <b>'+esc(item.merchant_name)+'</b></p>':'')+(item.description?'<p class="my-deal-review">'+esc(item.description)+'</p>':'')+'<div class="owner-controls"><label>Trạng thái deal<select data-owner-status="'+esc(item.id)+'">'+options+'</select></label><button class="button button-dark button-small" type="button" data-save-status="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Cập nhật</button></div><div class="owner-channel"><label>Kênh trao đổi / link nhóm<input type="url" data-deal-channel="'+esc(item.id)+'" maxlength="500" value="'+esc(item.discussion_url||"")+'" placeholder="https://zalo.me/…"></label><button type="button" class="text-action" data-save-channel="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Lưu link trao đổi ↗</button></div></article>';
+    return '<article class="my-deal-card"><div class="my-deal-top"><span class="origin-badge community-badge">DEAL TAO KHỞI XƯỚNG</span><span class="my-deal-interest">'+Number(item.interest_count||0)+' lượt quan tâm</span></div><h3>'+esc(item.title)+'</h3><p>'+esc(item.area_label)+' · '+esc(item.category)+'</p>'+(item.merchant_name?'<p class="my-deal-shop">'+(item.category==="Đồ uống"?"Brand: ":"Quán đề xuất: ")+'<b>'+esc(item.merchant_name)+'</b></p>':'')+(item.description?'<p class="my-deal-review">'+esc(item.description)+'</p>':'')+'<div class="owner-controls"><label>Trạng thái deal<select data-owner-status="'+esc(item.id)+'">'+options+'</select></label><button class="button button-dark button-small" type="button" data-save-status="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Cập nhật</button></div><div class="owner-channel"><label>Kênh trao đổi / link nhóm<input type="url" data-deal-channel="'+esc(item.id)+'" maxlength="500" value="'+esc(item.discussion_url||"")+'" placeholder="https://zalo.me/…"></label><button type="button" class="text-action" data-save-channel="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Lưu link trao đổi ↗</button></div></article>';
   }).join("");
 }
 async function refreshBoard(){
@@ -226,10 +220,44 @@ function showLoadError(error){
   $("#loadError").hidden=false;
   $("#loadError").textContent=error?.message || "Chưa tải được danh sách deal. Thử tải lại trang.";
 }
+const dealReasonOptions={
+  drink:[
+    ["Món signature của thương hiệu","Món signature của thương hiệu"],
+    ["Công thức hoặc hương vị riêng","Công thức hoặc hương vị riêng"],
+    ["Thức uống đáng thử vì giá tốt","Đáng thử vì giá tốt"]
+  ],
+  food:[
+    ["Quán nổi bật trong khu vực","Quán nổi bật trong khu vực"],
+    ["Món signature khó tìm","Món signature / khó tìm"],
+    ["Công thức hoặc nguyên liệu đặc biệt","Công thức / nguyên liệu đặc biệt"],
+    ["Đặc sản địa phương","Đặc sản địa phương"],
+    ["Chất lượng xứng đáng với giá","Chất lượng xứng đáng với giá"]
+  ]
+};
+function setDealType(kind){
+  const type=kind==="food"?"food":"drink";
+  const isDrink=type==="drink";
+  $("#dealKind").value=type;
+  $$("[data-deal-type]").forEach(button=>{
+    const active=button.dataset.dealType===type;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  $("#dealTitleLabel").innerHTML=(isDrink?"Tên thức uống cụ thể":"Tên món ăn cụ thể")+' <i>*</i>';
+  $("#dealTitle").placeholder=isDrink?"Ví dụ: Trà ô long kem cheese":"Ví dụ: Phở bò tái đặc biệt";
+  $("#dealShopNameLabel").innerHTML=(isDrink?"Thương hiệu":"Quán muốn đề xuất")+' <i>*</i>';
+  $("#dealShopName").placeholder=isDrink?"Ví dụ: Katinat, Phê La…":"Tên quán mày thật sự muốn giới thiệu";
+  $("#dealReason").innerHTML='<option value="" selected disabled>Chọn lý do nổi bật…</option>'+dealReasonOptions[type].map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join("");
+  $("#dealDescription").placeholder=isDrink?"Vị gì đặc biệt? Mày thích điểm nào?":"Món này ngon ở đâu? Quán có gì đáng chọn?";
+  $("#dealReasonHint").textContent=isDrink
+    ?"Nêu trải nghiệm thật về món uống. Đây là góc nhìn của người đề xuất."
+    :"Nói rõ vì sao quán đáng chọn: món đặc trưng, công thức riêng hay nổi bật trong khu vực.";
+}
 function openCreate(){
   lastFocused=document.activeElement;
   $("#createTitle").textContent="Tạo deal mới";
-  $("#createIntro").textContent="Mày muốn mua gì và muốn rủ mọi người đến quán nào?";
+  $("#createIntro").textContent="Chọn đúng món và lý do người khác nên thử.";
+  setDealType("drink");
   $("#createMessage").textContent="";
   $("#createModal").hidden=false;
   document.body.classList.add("modal-open");
@@ -244,19 +272,24 @@ function cleanForm(){
   $("#createDealForm").reset();
   $("#createOrigin").value="community";
   $("#targetPeople").value=10;
+  setDealType("drink");
 }
 async function createDeal(event){
   event.preventDefault();
   if(!live){$("#createMessage").textContent="Chưa kết nối dữ liệu nền tảng.";return;}
   const creator=uuid();
   const target=Number($("#targetPeople").value)||10;
+  const kind=$("#dealKind").value;
+  const reason=$("#dealReason").value;
+  const detail=$("#dealDescription").value.trim();
+  const creatorReview=(reason+". "+detail).slice(0,600);
   const args={
     p_creator_token:creator,
     p_origin:"community",
     p_title:$("#dealTitle").value.trim(),
-    p_category:$("#dealCategory").value,
+    p_category:kind==="drink"?"Đồ uống":"Món ăn",
     p_area_label:$("#dealArea").value.trim(),
-    p_description:$("#dealDescription").value.trim(),
+    p_description:creatorReview,
     p_target_people:target,
     p_target_price:$("#targetPrice").value.trim(),
     p_merchant_name:$("#dealShopName").value.trim(),
@@ -275,7 +308,7 @@ async function createDeal(event){
     saveOwner(data.id,creator);
     cleanForm();closeCreate();
     await refreshBoard();
-    showToast("Đã tạo deal. Mày phụ trách tìm người và kết nối với quán.");
+    showToast("Đã tạo deal. Mày phụ trách rủ người và kết nối với "+(kind==="drink"?"brand":"quán")+".");
     document.querySelector("#myDeals").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(error){
     $("#createMessage").textContent=error?.message || "Chưa tạo được deal.";
@@ -327,6 +360,7 @@ async function saveDiscussionUrl(id,token,button){
   finally{button.disabled=false;button.textContent=original;}
 }
 $$("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate()));
+$$("[data-deal-type]").forEach(button=>button.addEventListener("click",()=>setDealType(button.dataset.dealType)));
 $("#closeCreate").addEventListener("click",closeCreate);
 $("#cancelCreate").addEventListener("click",closeCreate);
 $("#createModal").addEventListener("click",event=>{if(event.target===$("#createModal"))closeCreate()});

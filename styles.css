@@ -544,3 +544,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .hero-photo-side{height:177px}
  .cover-count b{font-size:29px}
 }
+
+
+/* Two distinct creator paths: beverages need a brand, dishes need a recommended restaurant. */
+.choice-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0 20px}
+.choice-type-btn{min-width:0;min-height:100px;padding:13px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;border:1px solid var(--line-dark);border-radius:10px;background:#fff;color:var(--ink);text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.choice-type-btn:hover{transform:translateY(-1px);border-color:#9caf91}
+.choice-type-btn.active{border-color:var(--green);background:#edf3e9;box-shadow:inset 0 0 0 1px var(--green)}
+.choice-type-btn>span{font-size:21px;line-height:1.1}
+.choice-type-btn>b{font:800 12px var(--display)}
+.choice-type-btn>small{color:#7f8b81;font-size:8px;line-height:1.3}
+.deal-shop{align-items:flex-start;flex-direction:column;gap:2px}
+.deal-shop small{color:#9a806c;font-size:6px;font-weight:900;letter-spacing:.1em}
+.deal-shop b{font-size:10px}
+@media(max-width:380px){.choice-type-grid{gap:7px}.choice-type-btn{padding:11px 9px;min-height:92px}}

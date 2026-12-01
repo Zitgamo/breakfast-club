@@ -9,7 +9,7 @@ const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
 const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 if(process.argv.includes("--static-only")){
- if(!localHtml.includes("Chọn deal mày thích")) throw Error("Marketplace homepage marker missing in local files");
+ if(!localHtml.includes("Chọn deal mày thích") || !localHtml.includes('data-deal-type="drink"') || !localHtml.includes('data-deal-type="food"')) throw Error("Marketplace homepage or creator paths are missing");
  if(!localHtml.includes('id="dealGrid"') || !localApp.includes("get_deal_board") || !localCss.includes(".deal-grid")) {
   throw Error("Local marketplace assets do not match");
  }
