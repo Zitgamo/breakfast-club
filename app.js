@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const config = window.BREAKFAST_CONFIG || {};
 const live = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
 const db = live ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
-const target = 10;
+let target = 10;
 let summary = {total:0,pickup:0,delivery:0,stage:"collecting"};
 let timePoll = {close_order:0,delivery_by_730:0,total:0};
 const stages = {collecting:"ĐANG GOM QUAN TÂM",negotiating:"ĐANG THƯƠNG LƯỢNG",confirmed:"QUÁN ĐÃ ĐỒNG Ý",paused:"TẠM DỪNG"};
@@ -17,7 +17,7 @@ function token(){
 }
 function rows(){try{return JSON.parse(localStorage.getItem("bc_preview_signups")||"[]")}catch{return[]}}
 function render(){
- const total=Number(summary.total||0);
+ const total=Number(summary.total||0); target=Math.max(1,Number(summary.target||10));
  $("#totalCount").textContent=total;
  $("#progressValue").style.width=Math.min(100,total/target*100)+"%";
  $("#stageLabel").textContent=stages[summary.stage]||stages.collecting;
@@ -94,12 +94,22 @@ function getLocalSelection(){
 }
 function renderOffer(offer,stage){
  const card=$("#offerCard");card.hidden=stage!=="confirmed";
+ const claim=$("#myPassCard");if(claim)claim.hidden=stage!=="confirmed";
  if(stage!=="confirmed")return;
  $("#publicOfferPrice").textContent=offer?.price_text||"Đang cập nhật";
  $("#publicOfferPickup").textContent=offer?.pickup_window||"Đang cập nhật";
  $("#publicOfferDelivery").textContent=offer?.delivery_info||"Đang cập nhật";
  $("#publicOfferNote").textContent=offer?.public_note||"Quán đã đồng ý hợp tác. Thông tin chi tiết sẽ được cập nhật sau.";
 }
+async function checkMyPass(){
+ const out=$("#myPassResult");if(!live){out.textContent="Chưa kết nối hệ thống chung.";return}
+ out.textContent="Đang kiểm tra…";
+ try{const {data,error}=await db.rpc("get_my_breakfast_pass",{p_visitor_token:token()});if(error)throw error;
+ if(!data){out.textContent="Chưa có pass cho lượt đăng ký này. Khi quản trị viên phát mã, mã sẽ hiện tại đây.";return}
+ out.textContent=data.code+" · "+(data.fulfillment==="delivery"?"Giao tận nơi":"Tự lấy tại quán")+(data.redeemed_at?" · Đã sử dụng":" · Chưa sử dụng");
+ }catch(e){out.textContent=e.message||"Chưa kiểm tra được pass."}
+}
+const claimButton=$("#checkMyPass");if(claimButton)claimButton.addEventListener("click",checkMyPass);
 async function register(choice){
  const buttons=document.querySelectorAll(".choice");buttons.forEach(b=>b.disabled=true);feedback("Đang ghi nhận lựa chọn…");
  try{
@@ -138,7 +148,7 @@ function showOps(role){
  $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, chốt trạng thái và phát mã cho khách.":"Kiểm tra và xác nhận Breakfast Pass một lần.";
  document.querySelectorAll(".admin-only,.stage-panel").forEach(el=>el.hidden=role!=="admin");
  $("#restaurantPanel").hidden=role!=="restaurant"&&role!=="admin";
- refresh().then(()=>{if(role==="admin"){refreshPasses().catch(report);loadOfferForm()}}).catch(report);
+ refresh().then(()=>{if(role==="admin"){refreshPasses().catch(report);loadOfferForm();loadInterestSignups().catch(report)}}).catch(report);
 }
 function report(e){console.error(e);alert(e.message||"Có lỗi xảy ra. Vui lòng thử lại.")}
 $("#loginForm").addEventListener("submit",async e=>{
@@ -153,12 +163,18 @@ $("#backHome").addEventListener("click",()=>$("#logoutButton").click());
 document.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",async()=>{try{const {error}=await db.rpc("set_campaign_stage",{p_stage:b.dataset.stage});if(error)throw error;await refresh()}catch(e){report(e)}}));
 $("#issuePass").addEventListener("click",async()=>{
  const button=$("#issuePass");button.disabled=true;$("#newPass").hidden=true;
- try{if(!live)throw new Error("Chức năng phát pass chỉ hoạt động khi đã kết nối Supabase.");const {data,error}=await db.rpc("create_breakfast_pass",{p_fulfillment:$("#passFulfillment").value});if(error)throw error;
+ try{if(!live)throw new Error("Chức năng phát pass chỉ hoạt động khi đã kết nối Supabase.");const {data,error}=await db.rpc("create_breakfast_pass",{p_visitor_token:$("#passVisitor").value});if(error)throw error;
   $("#newPass").innerHTML="<small>MÃ MỚI · GỬI RIÊNG CHO KHÁCH</small><strong></strong><button type='button' id='copyPass'>Sao chép mã</button>";$("#newPass").querySelector("strong").textContent=data;$("#newPass").hidden=false;
   $("#copyPass").addEventListener("click",async()=>{await navigator.clipboard.writeText(data);$("#copyPass").textContent="Đã sao chép ✓"});await refreshPasses();
  }catch(e){report(e)}finally{button.disabled=false}
 });
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+async function loadInterestSignups(){
+ const {data,error}=await db.rpc("list_interest_signups");if(error)throw error;
+ const select=$("#passVisitor");const rows=Array.isArray(data)?data:[];
+ select.innerHTML=rows.map(r=>"<option value=\""+safe(r.visitor_token)+"\">"+safe(r.visitor_token.slice(0,8))+"… · "+(r.fulfillment==="delivery"?"Giao":"Tự lấy")+" · "+new Date(r.created_at).toLocaleString("vi-VN")+"</option>").join("");
+ if(!rows.length)select.innerHTML="<option value=\"\">Chưa có lượt đăng ký</option>";
+}
 async function refreshPasses(){
  if(!live){$("#passList").innerHTML='<p class="empty">Bản xem trước không phát hành mã pass thật.</p>';return}
  const {data,error}=await db.rpc("list_breakfast_passes");if(error)throw error;const list=Array.isArray(data)?data:[];
