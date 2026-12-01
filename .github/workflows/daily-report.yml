@@ -1,0 +1,46 @@
+name: Breakfast Club daily report
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch public aggregate statistics
+        run: node scripts/ops-check.mjs
+      - name: Update the fixed daily report issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync("ops-check-result.json","utf8"));
+            if(!data.ok) throw new Error("Health/RPC report failed; see monitor workflow for alert.");
+            const s=data.summary||{}, p=data.poll||{};
+            const total=Number(s.total||0), target=Math.max(1,Number(s.target||10));
+            const close=Number(p.close_order||0), delivery=Number(p.delivery_by_730||0);
+            const body = [
+              "# Breakfast Club — báo cáo tự động",
+              "",
+              "- Cập nhật: "+data.checkedAt+" (UTC; 07:30 giờ Việt Nam)",
+              "- Tổng lượt quan tâm: **"+total+" / "+target+"** ("+Math.min(100,Math.round(total/target*100))+"% mốc 10)",
+              "- Tự đến lấy: **"+Number(s.pickup||0)+"**",
+              "- Muốn giao: **"+Number(s.delivery||0)+"**",
+              "- Bình chọn 7:30 — đóng order: **"+close+"**",
+              "- Bình chọn 7:30 — giao tới khách: **"+delivery+"**",
+              "- Trạng thái chiến dịch: **"+String(s.stage||"unknown")+"**",
+              "",
+              "Số liệu lấy từ RPC công khai dạng tổng hợp; không đọc danh sách khách, token trình duyệt hay dữ liệu cá nhân."
+            ].join("\n");
+            const title="[OPS REPORT] Breakfast Club — báo cáo hằng ngày";
+            const list=await github.rest.issues.listForRepo({owner:context.repo.owner,repo:context.repo.repo,state:"open",per_page:100});
+            const issue=list.data.find(i=>i.title===title);
+            if(issue) await github.rest.issues.update({owner:context.repo.owner,repo:context.repo.repo,issue_number:issue.number,body});
+            else await github.rest.issues.create({owner:context.repo.owner,repo:context.repo.repo,title,body});
