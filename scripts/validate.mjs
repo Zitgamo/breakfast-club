@@ -1,0 +1,17 @@
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const html=readFileSync("index.html","utf8");
+const app=readFileSync("app.js","utf8");
+const config=readFileSync("config.js","utf8");
+const css=readFileSync("styles.css","utf8");
+const context={window:{}};
+vm.runInNewContext(config,context,{timeout:1000});
+const c=context.window.BREAKFAST_CONFIG;
+if(!c?.supabaseUrl || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.supabaseUrl)) throw Error("Invalid Supabase project URL");
+if(!c.supabaseAnonKey || /service_role|secret/i.test(c.supabaseAnonKey)) throw Error("Missing/unsafe public key");
+for(const id of ["previewStrip","totalCount","targetCount","pollResults","opsShell"]) if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
+for(const asset of ["styles.css","config.js"]) if(!html.includes(asset)) throw Error("Missing asset reference: "+asset);
+if(!app.includes('get_interest_summary') || !app.includes('get_order_time_poll')) throw Error("Expected public RPC calls missing");
+if(!css.length) throw Error("styles.css is empty");
+if(/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(config)) throw Error("Secret key exposed in config.js");
+console.log("Static validation passed: HTML markers, app.js, config.js, CSS, public-key safety.");
