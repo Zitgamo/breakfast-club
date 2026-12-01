@@ -308,3 +308,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .status-badge{font-size:7px}
  .form-two{grid-template-columns:1fr}
 }
+
+
+/* Deal discussion channels: reveal only to joined members, manage via creator workspace */
+.deal-channel-row{min-height:21px;margin:-4px 0 8px;display:flex;align-items:center}
+.discussion-link{display:inline-flex;align-items:center;gap:6px;color:var(--green-2);font-size:8px;font-weight:800}
+.discussion-link:hover{text-decoration:underline}
+.channel-locked{color:#a0aaa2;font-size:8px}
+.owner-channel{display:flex;align-items:end;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #f0f2ed}
+.owner-channel label{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:#849087;font-size:8px;font-weight:700}
+.owner-channel input{height:34px;min-width:0;padding:0 9px;border:1px solid var(--line-dark);border-radius:6px;background:#fff;color:var(--ink);font-size:9px}
+.owner-channel input:focus{outline:0;border-color:#789a75;box-shadow:0 0 0 3px #dce8d8}
+.owner-channel .text-action{padding:0 0 9px;white-space:nowrap}
+@media(max-width:700px){.owner-channel{align-items:stretch;flex-direction:column;gap:2px}.owner-channel .text-action{padding:7px 0 0}}
