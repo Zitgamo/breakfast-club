@@ -23,7 +23,7 @@ for(const copy of ["Ý tưởng cộng đồng","Deal từ quán","Không ôm h�
   if(!productCopy.includes(copy)) throw Error("Missing marketplace proposition text: "+copy);
 }
 if(!css.includes(".deal-grid") || !css.includes("@media(max-width:700px)")) throw Error("Marketplace responsive layout missing");
-if(app.includes('$("[data-open-create]").forEach') || app.includes('$("[data-show-origin]").forEach')) throw Error("Multi-element event handlers must use querySelectorAll helper $");
+if(/(^|\s)\$\("\[data-open-create\]"\)\.forEach/.test(app) || /(^|\s)\$\("\[data-show-origin\]"\)\.forEach/.test(app)) throw Error("Multi-element event handlers must use querySelectorAll helper $");
 if(!css.length) throw Error("styles.css is empty");
 if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
 console.log("Static validation passed: marketplace HTML, JS, config, RPCs, responsive CSS and public-key safety.");
