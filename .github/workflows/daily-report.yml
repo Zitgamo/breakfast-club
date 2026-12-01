@@ -3,8 +3,6 @@ on:
   schedule:
     - cron: "30 0 * * *"
   workflow_dispatch:
-  push:
-    branches: [ops/supabase-audit-v5]
 permissions:
   contents: read
   issues: write
@@ -31,7 +29,8 @@ jobs:
             const body = [
               "# Breakfast Club — báo cáo tự động",
               "",
-              "- Cập nhật: "+data.checkedAt+" (UTC; 07:30 giờ Việt Nam)",
+              "- Cập nhật lúc: "+data.checkedAt+" (UTC)",
+              "- Lịch tự động: 07:30 giờ Việt Nam (00:30 UTC)",
               "- Tổng lượt quan tâm: **"+total+" / "+target+"** ("+Math.min(100,Math.round(total/target*100))+"% mốc 10)",
               "- Tự đến lấy: **"+Number(s.pickup||0)+"**",
               "- Muốn giao: **"+Number(s.delivery||0)+"**",
