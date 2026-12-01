@@ -26,18 +26,55 @@ function render(){
 }
 async function refresh(){
  if(!live){const r=rows();summary={total:r.length,pickup:r.filter(x=>x.fulfillment==="pickup").length,delivery:r.filter(x=>x.fulfillment==="delivery").length,stage:localStorage.getItem("bc_preview_stage")||"collecting"};render();return;}
- const {data,error}=await db.rpc("get_interest_summary");if(error)throw error;summary=data||summary;render();
+ const {data,error}=await db.rpc("get_interest_summary");if(error)throw error;summary=data||summary;render();renderOffer(summary.offer,summary.stage);
 }
 function feedback(message,error=false){$("#joinFeedback").textContent=message;$("#joinFeedback").style.color=error?"#bd5d3a":""}
+function renderSelection(choice){
+ document.querySelectorAll(".choice").forEach(button=>{
+  const active=button.dataset.fulfillment===choice;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+function getLocalSelection(){
+ const id=localStorage.getItem("bc_visitor_token");
+ return id ? rows().find(row=>row.token===id)?.fulfillment : null;
+}
+function renderOffer(offer,stage){
+ const card=$("#offerCard");card.hidden=stage!=="confirmed";
+ if(stage!=="confirmed")return;
+ $("#publicOfferPrice").textContent=offer?.price_text||"Đang cập nhật";
+ $("#publicOfferPickup").textContent=offer?.pickup_window||"Đang cập nhật";
+ $("#publicOfferDelivery").textContent=offer?.delivery_info||"Đang cập nhật";
+ $("#publicOfferNote").textContent=offer?.public_note||"Quán đã đồng ý hợp tác. Thông tin chi tiết sẽ được cập nhật sau.";
+}
 async function register(choice){
  const buttons=document.querySelectorAll(".choice");buttons.forEach(b=>b.disabled=true);feedback("Đang ghi nhận lựa chọn…");
  try{
   const id=token();
-  if(live){const {data,error}=await db.rpc("register_interest",{p_visitor_token:id,p_fulfillment:choice});if(error)throw error;await refresh();feedback(data?.inserted?"Đã ghi nhận! Cảm ơn bạn đã góp một tín hiệu cho Breakfast Club.":"Thiết bị này đã đăng ký rồi. Cảm ơn bạn nhé!");}
-  else{const r=rows();if(!r.some(x=>x.token===id)){r.push({token:id,fulfillment:choice});localStorage.setItem("bc_preview_signups",JSON.stringify(r));feedback("Đã lưu bản xem trước trên thiết bị này. Chưa gửi lên hệ thống chung.");}else feedback("Thiết bị này đã đăng ký trong bản xem trước rồi.");await refresh();}
+  if(live){
+   const {data,error}=await db.rpc("update_interest_choice",{p_visitor_token:id,p_fulfillment:choice});if(error)throw error;
+   localStorage.setItem("bc_my_fulfillment",choice);renderSelection(choice);await refresh();
+   feedback(data?.inserted?"Đã ghi nhận! Cảm ơn bạn đã góp một tín hiệu cho Breakfast Club.":data?.updated?"Đã cập nhật cách nhận phần phở của bạn.":"Lựa chọn này đã được ghi nhận rồi.");
+  }else{
+   const r=rows(),existing=r.find(row=>row.token===id);
+   if(!existing)r.push({token:id,fulfillment:choice});else existing.fulfillment=choice;
+   localStorage.setItem("bc_preview_signups",JSON.stringify(r));localStorage.setItem("bc_my_fulfillment",choice);
+   renderSelection(choice);await refresh();feedback(existing?"Đã cập nhật lựa chọn trong bản xem trước.":"Đã lưu bản xem trước trên thiết bị này. Chưa gửi lên hệ thống chung.");
+  }
  }catch(e){feedback(e.message||"Chưa ghi nhận được. Thử lại nhé.",true)}finally{buttons.forEach(b=>b.disabled=false)}
 }
 document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>register(b.dataset.fulfillment)));
+const priorChoice=localStorage.getItem("bc_my_fulfillment")||getLocalSelection();if(priorChoice)renderSelection(priorChoice);
+$("#shareCampaign").addEventListener("click",async()=>{
+ const shareData={title:"Breakfast Club — Phở buổi sáng",text:"Tụi mình đang gom 10 người quan tâm ăn phở buổi sáng. Không thu tiền trước, không cần để lại số điện thoại. Tham gia cùng nhé!",url:window.location.href.split("#")[0]};
+ const button=$("#shareCampaign"),original=button.innerHTML;
+ try{
+  if(navigator.share)await navigator.share(shareData);
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.url);button.textContent="Đã sao chép link ✓";setTimeout(()=>button.innerHTML=original,2200);}
+  else window.prompt("Sao chép link Breakfast Club:",shareData.url);
+ }catch(error){if(error.name!=="AbortError")feedback("Không mở được chia sẻ. Bạn có thể sao chép link trên thanh địa chỉ.",true)}
+});
 
 const modal=$("#authModal");
 $("#openOps").addEventListener("click",()=>{modal.hidden=false;$("#loginEmail").focus()});
@@ -49,7 +86,7 @@ function showOps(role){
  $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, chốt trạng thái và phát mã cho khách.":"Kiểm tra và xác nhận Breakfast Pass một lần.";
  document.querySelectorAll(".admin-only,.stage-panel").forEach(el=>el.hidden=role!=="admin");
  $("#restaurantPanel").hidden=role!=="restaurant"&&role!=="admin";
- refresh().catch(report);if(role==="admin")refreshPasses().catch(report);
+ refresh().then(()=>{if(role==="admin"){refreshPasses().catch(report);loadOfferForm()}}).catch(report);
 }
 function report(e){console.error(e);alert(e.message||"Có lỗi xảy ra. Vui lòng thử lại.")}
 $("#loginForm").addEventListener("submit",async e=>{
@@ -77,9 +114,36 @@ async function refreshPasses(){
  $("#passList").innerHTML=list.map(p=>{const used=Boolean(p.redeemed_at);return '<div class="pass-row"><div><strong>'+safe(p.code)+'</strong><small>'+(p.fulfillment==="delivery"?"Giao tận nơi":"Tự lấy tại quán")+' · '+new Date(p.created_at).toLocaleString("vi-VN")+'</small></div><span class="pass-status '+(used?"used":"")+'">'+(used?"ĐÃ DÙNG":"CHƯA DÙNG")+'</span></div>'}).join("");
 }
 $("#refreshPasses").addEventListener("click",()=>refreshPasses().catch(report));
+
+function loadOfferForm(){
+ const offer=summary.offer||{};
+ $("#offerPrice").value=offer.price_text||"";
+ $("#offerPickupWindow").value=offer.pickup_window||"";
+ $("#offerDelivery").value=offer.delivery_info||"";
+ $("#offerNote").value=offer.public_note||"";
+}
+$("#campaignOfferForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.currentTarget.querySelector("button[type=submit]");const message=$("#offerMessage");
+ message.textContent="Đang lưu…";button.disabled=true;
+ try{
+  if(!live)throw new Error("Chưa kết nối Supabase.");
+  const {error}=await db.rpc("save_campaign_offer",{
+   p_price_text:$("#offerPrice").value.trim(),p_pickup_window:$("#offerPickupWindow").value.trim(),
+   p_delivery_info:$("#offerDelivery").value.trim(),p_public_note:$("#offerNote").value.trim()
+  });
+  if(error)throw error;
+  message.style.color="#4e7c40";message.textContent="Đã lưu. Thông tin đã được công bố trên trang chủ.";
+  await refresh();
+ }catch(error){message.style.color="#bd5d3a";message.textContent=error.message||"Không lưu được thông tin."}
+ finally{button.disabled=false}
+});
 $("#redeemForm").addEventListener("submit",async e=>{
  e.preventDefault();const out=$("#redeemResult");out.className="redeem-result";out.textContent="Đang kiểm tra…";
  try{if(!live)throw new Error("Chưa kết nối hệ thống xác thực.");const {data,error}=await db.rpc("redeem_breakfast_pass",{p_code:$("#redeemCode").value.trim().toUpperCase()});if(error)throw error;out.classList.add(data.ok?"ok":"error");out.textContent=data.ok?"✓ MÃ HỢP LỆ — "+(data.fulfillment==="delivery"?"Giao tận nơi":"Khách tự lấy tại quán")+". Mã đã được đánh dấu sử dụng.":"MÃ KHÔNG DÙNG ĐƯỢC — "+(data.message||"Mã đã được sử dụng.")}catch(err){out.classList.add("error");out.textContent=err.message||"Không kiểm tra được mã."}$("#redeemCode").value="";
 });
-$("#opsShell").hidden=true;refresh().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
+$("#opsShell").hidden=true;
+refresh().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
+renderSelection(localStorage.getItem("bc_my_fulfillment")||getLocalSelection());
+window.setInterval(()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)},30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)});
 })();
