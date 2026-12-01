@@ -18,7 +18,7 @@ function token(){
 function rows(){try{return JSON.parse(localStorage.getItem("bc_preview_signups")||"[]")}catch{return[]}}
 function render(){
  const total=Number(summary.total||0); target=Math.max(1,Number(summary.target||10));
- $("#totalCount").textContent=total;
+ $("#totalCount").textContent=total;$("#targetCount").textContent=target;
  $("#progressValue").style.width=Math.min(100,total/target*100)+"%";
  $("#stageLabel").textContent=stages[summary.stage]||stages.collecting;
  $("#progressMessage").textContent=total>=target?"Đã đủ tín hiệu để bắt đầu thương lượng với quán. Chưa phải đơn hàng.":"Còn "+(target-total)+" lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.";
