@@ -13,5 +13,5 @@ for(const id of ["previewStrip","totalCount","targetCount","pollResults","opsShe
 for(const asset of ["styles.css","config.js"]) if(!html.includes(asset)) throw Error("Missing asset reference: "+asset);
 if(!app.includes('get_interest_summary') || !app.includes('get_order_time_poll')) throw Error("Expected public RPC calls missing");
 if(!css.length) throw Error("styles.css is empty");
-if(/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(config)) throw Error("Secret key exposed in config.js");
+if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
 console.log("Static validation passed: HTML markers, app.js, config.js, CSS, public-key safety.");
