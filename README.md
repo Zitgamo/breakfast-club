@@ -63,3 +63,11 @@ The workflow at .github/workflows/deploy.yml publishes the repository root to Gi
 ## Scope
 
 This is a first-campaign MVP, not a payment or delivery-management platform. Price, opening hours, delivery area, and restaurant participation must be confirmed directly before orders are accepted.
+
+## v2 improvements
+
+- Share button uses the native share sheet where supported, with a copy-link fallback.
+- Public interest counter refreshes every 30 seconds and when the tab becomes visible.
+- Visitors can switch between pickup / delivery on the same anonymous device token without creating a second signup.
+- After the restaurant agreement is confirmed, an admin can publish the agreed price, pickup window, delivery conditions, and a customer-facing note. The public page only reveals this information after the campaign reaches the confirmed stage.
+- Existing Supabase projects must run `supabase/upgrade-v2.sql` once in SQL Editor. New projects can use the updated complete `supabase/schema.sql`.
