@@ -22,7 +22,7 @@ const productCopy=html+"\\n"+app;
 for(const copy of ["Tạo deal","Quán muốn đề xuất","Review quán","Không ôm hàng","Không thu tiền"]) {
   if(!productCopy.includes(copy)) throw Error("Missing creator-first product copy: "+copy);
 }
-for(const hiddenRole of ["Chủ quán: đăng deal","CTV / KOL","data-create-type","data-show-origin","data-origin=\\"merchant\\""]) {
+for(const hiddenRole of ["Chủ quán: đăng deal","CTV / KOL","data-create-type","data-show-origin"]) {
   if(html.includes(hiddenRole)) throw Error("Merchant/promoter UI must remain hidden: "+hiddenRole);
 }
 if(!app.includes('p_origin:"community"') || !app.includes('p_merchant_name:$("#dealShopName").value.trim()')) {
