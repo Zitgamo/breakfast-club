@@ -19,3 +19,29 @@
 .offer-form input:focus,.offer-form textarea:focus{border-color:#76956b}
 .offer-form label{margin:13px 0 5px}
 @media(max-width:650px){.offer-card{padding:20px 17px}.offer-grid{grid-template-columns:1fr;gap:8px}.offer-grid>div{padding:11px}.share-button{padding:12px}}
+
+
+/* Order-time community poll */
+.poll-card{margin:14px auto 0;max-width:1160px;padding:27px 30px;background:#fffefa;border:1px solid #e9e6dc;border-radius:10px;box-shadow:0 10px 28px #22342709}
+.poll-top{display:flex;align-items:center;justify-content:space-between}
+.poll-card h3{font:800 22px var(--display);letter-spacing:-.045em;margin:13px 0 6px}
+.poll-intro{font-size:10px;color:#78847b;line-height:1.6;margin:0 0 16px}
+.poll-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.poll-choice{display:flex;align-items:flex-start;gap:11px;text-align:left;padding:14px;border:1px solid #e2e5d9;background:#fff;border-radius:7px;color:var(--ink);transition:.2s}
+.poll-choice:hover,.poll-choice.selected{border-color:#8eaa7e;background:#f5f8ef}
+.poll-radio{width:16px;height:16px;flex:0 0 16px;border:1.5px solid #b8c4b3;border-radius:50%;margin-top:1px;position:relative}
+.poll-choice.selected .poll-radio{border-color:var(--green)}
+.poll-choice.selected .poll-radio:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--green)}
+.poll-choice b{display:block;font-size:11px;margin-bottom:5px}
+.poll-choice small{display:block;font-size:9px;color:#829084;line-height:1.55}
+.poll-results{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.poll-results[hidden]{display:none}
+.poll-result-row{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#68766a;margin:9px 0 6px}
+.poll-result-row b{color:var(--green);font-size:11px}
+.poll-bar{height:7px;border-radius:20px;background:#eef0e9;overflow:hidden}
+.poll-bar span{display:block;width:0;height:100%;border-radius:20px;background:var(--orange);transition:width .3s}
+.poll-result-row:nth-of-type(3)+.poll-bar span{background:#769a65}
+.poll-total{font-size:8px;color:#9aa49b;text-align:right;margin-top:8px}
+.poll-feedback{font-size:9px;color:var(--green);font-weight:700;margin-top:12px;min-height:14px}
+.poll-disclaimer{font-size:8px;color:#929c92;line-height:1.5;margin:7px 0 0}
+@media(max-width:650px){.poll-card{margin:10px 14px 0;padding:22px 18px}.poll-card h3{font-size:20px}.poll-choices{grid-template-columns:1fr}.poll-choice{padding:13px}}
