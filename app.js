@@ -14,6 +14,7 @@ let searchTimer = null;
 let board = [];
 let owned = [];
 let lastFocused = null;
+let sharedDealFocusDone = false;
 
 function uuid(){
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -133,9 +134,12 @@ function renderBoard(data){
   $("#resultsCount").textContent=(data?.total ?? board.length)+" deal phù hợp";
   $("#dealGrid").innerHTML=board.map(renderDealCard).join("");
   const sharedDealId=new URLSearchParams(window.location.search).get("deal");
-  if(sharedDealId){
+  if(sharedDealId&&!sharedDealFocusDone){
     const sharedCard=document.getElementById("deal-"+sharedDealId);
-    if(sharedCard) requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:"smooth",block:"center"}));
+    if(sharedCard){
+      sharedDealFocusDone=true;
+      requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:"smooth",block:"center"}));
+    }
   }
   $("#emptyState").hidden=board.length>0;
   $("#dealGrid").hidden=board.length===0;
@@ -301,6 +305,7 @@ async function joinDeal(id,button){
 }
 async function shareDeal(id,title,button){
   const url=new URL(window.location.href);
+  url.searchParams.delete("refresh");
   url.searchParams.set("deal",id);
   url.hash="";
   const shareUrl=url.toString();
