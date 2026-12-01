@@ -1,76 +1,65 @@
 # Breakfast Club
 
-Privacy-first breakfast campaign. Public participation stores only a random browser UUID and the selected fulfilment option. No name, phone, email, address, or account is requested from customers.
+Breakfast Club connects people who share the same local food need with a nearby restaurant. It does not sell food, accept orders, collect money, buy inventory, deliver meals, or manage the transaction. Customers and restaurants decide directly whether to proceed and on what terms.
 
-## Included
+## Current pilot
 
-- Responsive landing page, anonymous interest signup and 7:30 preference poll.
-- Aggregate-only public counters; individual registrations remain private.
-- Configurable campaign threshold, default 10.
-- Admin and restaurant roles, agreed-offer publication, one-time Breakfast Pass issuance and redemption.
-- Anonymous pass self-claim: a customer retrieves a pass on the same browser that registered interest, without giving contact details.
-- Single GitHub Pages deployment workflow: `.github/workflows/deploy.yml`.
+- First campaign: breakfast phở, with a default threshold of 10 anonymous interest signals.
+- Community suggestions for dishes and a one-device/one-vote poll for the following day.
+- A seven-day proposed menu board. Every initial menu item is marked as proposed, not as a confirmed restaurant offering.
+- Menu status can be updated by an admin only after checking with the restaurant: proposed, available, sold out, or weekend-only.
+- A 7:30 AM community poll measures whether that is a useful time to aggregate demand. It is not an order deadline or delivery promise.
+- Public participation stores a random browser UUID and limited preference/dish data. No name, phone, email, address, payment details, or customer account is requested.
+- Public views expose aggregate counts and menu ideas, not visitor tokens or individual records.
 
 ## Supabase setup
 
 1. Create a Supabase project.
-2. For a new project, run the complete `supabase/schema.sql` in SQL Editor.
-3. For an existing project that already ran `schema.sql`, `upgrade-v2.sql`, and `upgrade-v3.sql`, run `supabase/upgrade-v4.sql` once. It is additive/idempotent for the new structures and does not drop tables or delete existing rows.
-4. In Project Settings → API, copy the Project URL and anon/publishable key into `config.js`. The publishable key is intended for browser use. Never put a service-role/secret key in this repository.
-5. In Authentication → Users, create operator accounts, then grant roles using their auth UUIDs:
-
-```sql
-insert into public.app_users (user_id, role) values
-  ('ADMIN_AUTH_USER_UUID', 'admin'),
-  ('RESTAURANT_AUTH_USER_UUID', 'restaurant');
-```
-
+2. For a new project, run `supabase/schema.sql` in SQL Editor.
+3. Apply migrations in order:
+   - `supabase/migrations/20261201140542_ops_test_markers.sql`
+   - `supabase/migrations/20261201180000_community_menu_feedback.sql`
+4. For an existing project already running v1-v4, apply the same v5 and v6 migration files above. They are additive and do not delete existing signups or poll votes.
+5. In Project Settings → API, put the Project URL and anon/publishable key in `config.js`. Never put a service-role/secret key in this repository.
 6. GitHub Pages deploys from the repository root on pushes to `main`. Keep Pages source set to GitHub Actions.
 
-## Campaign flow
+## Community flow
 
-1. Visitors register anonymously. The database accepts one signup per browser token.
-2. The default threshold is 10. Admin can change it in Supabase:
+1. A visitor leaves an anonymous interest signal for the current dish and indicates whether they can visit the restaurant or would be interested if the restaurant offers delivery.
+2. Members suggest additional dishes and vote for the next day's dish. The same browser can change its vote; one vote per visitor token is stored per vote date.
+3. The weekly menu is a community proposal board. It does not mean a restaurant sells those dishes on those days.
+4. When the interest target is reached, the admin can connect the interested group with a restaurant. The group and restaurant talk directly and decide whether to transact.
+5. Admins update menu availability only after checking with the restaurant. Historical menu entries show only items whose availability status was confirmed/updated.
 
-```sql
-update public.campaign_settings set interest_target = 15 where id = 1;
-```
+## What Breakfast Club does not do
 
-3. Once the threshold is reached, admin can move the campaign to negotiation. Only after the restaurant confirms actual terms should the stage be set to confirmed.
-4. Admin selects an existing anonymous signup in the dashboard and issues its pass.
-5. The customer opens the same browser/device used to register and taps “Kiểm tra / nhận Breakfast Pass”. The pass is returned only for that browser token and only while the campaign is confirmed. No contact data is collected.
-6. Restaurant redeems the code once. Customers pay the restaurant directly; this MVP does not collect payments.
+- It does not accept food orders or act as a seller.
+- It does not collect payments or deposits.
+- It does not buy or hold inventory.
+- It does not arrange or perform delivery.
+- It does not guarantee restaurant availability, menu, price, or service time.
+- It does not handle refunds, order disputes, or food-quality claims.
 
-## Abuse prevention: what it does and does not do
+The restaurant and each customer are responsible for their own direct discussion and any transaction they choose to make.
 
-The v4 SQL applies server-side database rate limits: at most 8 changed signup/poll writes per visitor UUID per hour, plus global ceilings of 80 signup writes and 160 poll writes per hour. Rate-limit accounting is atomic across concurrent requests. Existing signup rows and poll votes are retained.
+## Abuse prevention and limitations
 
-**This reduces** repeated writes from a single stored browser token, accidental rapid toggling, and high-volume bursts; global ceilings also cap how many writes can enter the campaign in an hour even when an attacker rotates UUIDs.
+The v4 SQL applies server-side rate limits to public writes: at most 8 changed writes per visitor UUID per hour, plus global ceilings. Suggestion submissions and dish votes use the existing poll-write limit. Rate-limit accounting is atomic across concurrent requests.
 
-**This does not prove one human equals one vote.** A determined attacker can generate fresh UUIDs and consume the global allowance, or wait for the window to roll over. Because this privacy-first design does not store IP addresses or require identity, database-only limits cannot reliably identify a person or distinguish a household sharing a network. A global cap can also temporarily throttle legitimate visitors during a sudden traffic spike.
-
-For a public campaign where the 10-person threshold drives a real commercial decision, add Cloudflare Turnstile (or another challenge) verified server-side by a Supabase Edge Function before accepting writes. Do not trust a client-side “captcha passed” flag. Turnstile raises the cost of scripted abuse but is not perfect proof of unique humans and may still be bypassed by sophisticated automation or human-solving services. Do not treat raw interest count as audited unique people.
+These limits reduce accidental rapid toggling and simple bursts. They do not prove one browser token equals one human. A determined attacker can create new tokens, and shared devices may represent multiple people. Do not treat raw interest or vote counts as audited unique people.
 
 ## Privacy and security
 
-- No customer name, phone, email, street address, or account is collected during interest registration.
-- Public users can read aggregate counters only; RLS blocks direct table access.
-- A random browser token acts as a bearer capability for self-claiming a pass. Anyone who copies that token could claim the associated pass; protect local browser storage and do not expose tokens in URLs or logs.
-- Operator actions require Supabase Auth and server-side role checks.
-- Pass redemption is atomic and one-time.
+- Public users cannot read application tables directly; RLS is enabled and public interaction goes through narrow RPC functions.
+- The browser token is a random UUID stored locally. Do not put it in URLs or logs.
+- Operator/admin actions require Supabase Auth and server-side role checks.
 - Never put a service-role key in frontend code.
-- Do not ask for contact/delivery details unless the customer later chooses to place a real order and the restaurant requires the minimum details to fulfil it.
+- Do not ask customers for contact details merely to register interest.
 
 ## Preview mode
 
-If Supabase URL/key are absent, the page uses local browser-only preview data. Preview counts are not shared and must not be used as real demand.
+If Supabase URL/key are absent, the site uses local browser-only preview data. Preview suggestions, votes and counters are not shared and must not be presented as real community demand.
 
-## Migrations
+## Legacy functionality
 
-- New project: run `supabase/schema.sql` once.
-- Existing project already on v1–v3: run `supabase/upgrade-v4.sql` once.
-- v4 adds rate-limit event storage, configurable `interest_target`, and visitor-token pass claiming. It does not drop tables or delete existing data.
-
-## v5 operations/test markers
-
-After v4, apply `supabase/migrations/20261201140542_ops_test_markers.sql`. It adds an `is_test` flag to signup and poll rows, excludes flagged test rows from public aggregates and pass-issuance choices, and pins SECURITY DEFINER function search paths. It is additive and does not delete or rewrite existing customer rows. Test records remain in the database with `is_test=true`.
+Earlier MVP versions included Breakfast Pass issuance/redemption and a restaurant desk. Those database objects and some operator code are retained for backward compatibility during the pilot, but they are not part of the current public Breakfast Club proposition. Do not use them to represent a live ordering or delivery service.
