@@ -365,8 +365,8 @@ async function saveDiscussionUrl(id,token,button){
   }catch(error){showToast(error?.message||"Không lưu được link trao đổi.",true);}
   finally{button.disabled=false;button.textContent=original;}
 }
-$("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate(button.dataset.createOrigin||"community")));
-$("[data-show-origin]").forEach(button=>button.addEventListener("click",event=>{
+$$("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate(button.dataset.createOrigin||"community")));
+$$("[data-show-origin]").forEach(button=>button.addEventListener("click",event=>{
   event.preventDefault();
   setOrigin(button.dataset.showOrigin||"merchant");
   $("#explore").scrollIntoView({behavior:"smooth",block:"start"});
