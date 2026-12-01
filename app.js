@@ -89,43 +89,76 @@ function renderStats(total,active){
   $("#statDeals").textContent=Number(total||0).toLocaleString("vi-VN");
   $("#statActive").textContent=Number(active||0).toLocaleString("vi-VN");
 }
+function normalizeVisualText(value){
+  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+}
+function dealVisual(deal){
+  const words=normalizeVisualText([deal.title,deal.category,deal.description].join(" "));
+  if(/\\bpho\\b/.test(words)) return {theme:"cover-pho",icon:"🍜",label:"PHỞ",image:"https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
+  if(/ca phe|coffee|cafe/.test(words)) return {theme:"cover-coffee",icon:"☕",label:"CÀ PHÊ",image:"https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"};
+  const category=String(deal.category||"");
+  const styles={
+    "Ăn uống":{theme:"cover-food",icon:"🍜",label:"ĂN UỐNG"},
+    "Cà phê":{theme:"cover-coffee",icon:"☕",label:"CÀ PHÊ"},
+    "Thực phẩm":{theme:"cover-grocery",icon:"🥬",label:"THỰC PHẨM"},
+    "Hàng hóa":{theme:"cover-goods",icon:"📦",label:"HÀNG HÓA"},
+    "Dịch vụ":{theme:"cover-service",icon:"✨",label:"DỊCH VỤ"}
+  };
+  return {...(styles[category]||{theme:"cover-other",icon:"✳",label:"DEAL"}),image:""};
+}
 function renderDealCard(deal){
   const isMine=Boolean(readOwners()[deal.id]);
-  const status=statusLabel(deal.status);
   const count=Number(deal.interest_count||0);
   const target=Math.max(1,Number(deal.target_people||10));
   const progress=Math.min(100,Math.round(count/target*100));
   const isClosed=["closed","paused","connected"].includes(deal.status);
   const hasShop=Boolean(deal.merchant_name);
-  const subtitle=hasShop ? "Quán đề xuất: "+esc(deal.merchant_name) : "Người khởi xướng đang tìm quán";
-  const channelHint=deal.joined_by_me && deal.discussion_url
-    ? '<a class="discussion-link" href="'+esc(deal.discussion_url)+'" target="_blank" rel="noopener noreferrer">Vào kênh trao đổi ↗</a>'
-    : deal.has_discussion_channel ? '<span class="channel-locked">Tham gia để mở kênh trao đổi</span>' : '<span class="channel-locked">Chưa có link trao đổi</span>';
+  const visual=dealVisual(deal);
+  const compactStatus=({
+    gathering:"ĐANG GOM",
+    negotiating:"ĐANG DEAL QUÁN",
+    connected:"ĐÃ KẾT NỐI",
+    paused:"TẠM DỪNG",
+    closed:"ĐÃ ĐÓNG"
+  })[deal.status]||"ĐANG GOM";
   const joinButton=isMine
-    ? '<button class="deal-action deal-action-mine" type="button" disabled>Deal của mày ✓</button>'
+    ? '<button class="deal-action deal-action-mine" type="button" disabled>Của tao ✓</button>'
     : deal.joined_by_me
       ? '<button class="deal-action deal-action-joined" type="button" disabled>Đã quan tâm ✓</button>'
       : isClosed
-        ? '<button class="deal-action deal-action-disabled" type="button" disabled>Chưa nhận thêm</button>'
-        : '<button class="deal-action" type="button" data-join-deal="'+esc(deal.id)+'">Tôi quan tâm <span>→</span></button>';
+        ? '<button class="deal-action deal-action-disabled" type="button" disabled>Đã đóng</button>'
+        : '<button class="deal-action" type="button" data-join-deal="'+esc(deal.id)+'">Quan tâm <span>→</span></button>';
+  const review=deal.description
+    ? '<div class="deal-review"><span class="review-mark">“</span><div><small>REVIEW NGƯỜI TẠO</small><p>'+esc(deal.description)+'</p></div></div>'
+    : '';
+  const shop=hasShop
+    ? '<div class="deal-shop"><span>📍</span><b>'+esc(deal.merchant_name)+'</b></div>'
+    : '';
+  const discussion=deal.joined_by_me && deal.discussion_url
+    ? '<a class="discussion-link" href="'+esc(deal.discussion_url)+'" target="_blank" rel="noopener noreferrer">Nhóm trao đổi ↗</a>'
+    : '';
   return '<article class="deal-card community-card" id="deal-'+esc(deal.id)+'">'
-    +'<div class="deal-card-head"><span class="origin-badge community-badge">NGƯỜI KHỞI XƯỚNG</span><span class="status-badge status-'+esc(deal.status)+'"><i></i>'+esc(status)+'</span></div>'
-    +'<div class="deal-category">'+esc(deal.category)+' <span>·</span> '+esc(deal.area_label)+'</div>'
+    +'<div class="deal-cover '+visual.theme+'">'
+    +(visual.image?'<img class="deal-cover-image" src="'+esc(visual.image)+'" alt="Ảnh minh họa '+esc(deal.title)+'" loading="lazy">':'<div class="deal-cover-art" aria-hidden="true"><span>'+visual.icon+'</span></div>')
+    +'<div class="deal-cover-shade"></div>'
+    +'<div class="deal-cover-top"><span class="cover-category">'+visual.icon+' '+visual.label+'</span><span class="cover-status">'+compactStatus+'</span></div>'
+    +'<div class="deal-cover-bottom"><div class="cover-count"><b>'+count+'</b><span>/ '+target+' người</span></div><div class="cover-progress"><i style="width:'+progress+'%"></i></div></div>'
+    +'</div>'
+    +'<div class="deal-card-body">'
+    +'<div class="deal-card-location">'+esc(deal.area_label||"")+' <span>·</span> '+esc(deal.category||"")+'</div>'
     +'<h3>'+esc(deal.title)+'</h3>'
-    +(hasShop && deal.description ? '<div class="creator-review-label">GÓC NHÌN NGƯỜI ĐỀ XUẤT · CHƯA XÁC MINH</div>' : '')
-    +'<p class="deal-description">'+esc(deal.description || (hasShop ? "Người khởi xướng đã đề xuất quán này." : "Có cùng nhu cầu? Tham gia để cùng phát triển deal."))+'</p>'
-    +'<div class="deal-economics"><span><small>GIÁ MONG MUỐN</small><b>'+moneyOrText(deal.target_price)+'</b></span><span><small>MỤC TIÊU NHÓM</small><b>'+target.toLocaleString("vi-VN")+' người</b></span></div>'
-    +'<div class="deal-owner-line"><span class="owner-avatar">Ý</span><span>'+subtitle+'</span></div>'
-    +'<div class="deal-channel-row">'+channelHint+'</div>'
-    +'<div class="deal-progress"><div class="progress-caption"><span>'+count.toLocaleString("vi-VN")+' lượt quan tâm</span><b>'+progress+'%</b></div><div class="progress-track"><span style="width:'+progress+'%"></span></div><small>'+Math.max(target-count,0).toLocaleString("vi-VN")+' người nữa để đạt mục tiêu tham khảo</small></div>'
-    +'<div class="deal-card-foot"><span class="deal-date">Đăng '+dateLabel(deal.created_at)+'</span>'+joinButton+'</div>'
+    +shop
+    +review
+    +'<div class="deal-card-bottom"><div class="deal-price"><small>GIÁ MONG MUỐN</small><b>'+moneyOrText(deal.target_price)+'</b></div><div class="deal-card-actions">'+discussion+joinButton+'</div></div>'
+    +'</div>'
     +'</article>';
 }
 function renderBoard(data){
   board=Array.isArray(data?.deals)?data.deals:[];
   renderStats(data?.total ?? board.length,data?.active ?? board.filter(d=>["gathering","negotiating"].includes(d.status)).length);
-  $("#resultsCount").textContent=(data?.total ?? board.length)+" deal phù hợp";
+  $("#resultsCount").textContent=(data?.total ?? board.length)+" DEAL";
   $("#dealGrid").innerHTML=board.map(renderDealCard).join("");
+  $$(".deal-cover-image").forEach(image=>image.addEventListener("error",()=>image.remove(),{once:true}));
   const sharedDealId=new URLSearchParams(window.location.search).get("deal");
   if(sharedDealId&&!sharedDealFocusDone){
     const sharedCard=document.getElementById("deal-"+sharedDealId);
