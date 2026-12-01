@@ -71,3 +71,14 @@ This is a first-campaign MVP, not a payment or delivery-management platform. Pri
 - Visitors can switch between pickup / delivery on the same anonymous device token without creating a second signup.
 - After the restaurant agreement is confirmed, an admin can publish the agreed price, pickup window, delivery conditions, and a customer-facing note. The public page only reveals this information after the campaign reaches the confirmed stage.
 - Existing Supabase projects must run `supabase/upgrade-v2.sql` once in SQL Editor. New projects can use the updated complete `supabase/schema.sql`.
+
+
+## v3: 7:30 order-time poll
+
+The public page now asks visitors to choose between:
+- 7:30 is the order cutoff.
+- The food must have reached the customer by 7:30.
+
+Votes are anonymous and can be changed from the same browser token. Aggregate counts are public; individual votes are not. The poll is a preference survey, not a delivery-time promise.
+
+Existing Supabase projects must run `supabase/upgrade-v3.sql` after v2. Fresh projects can run the complete `supabase/schema.sql`.
