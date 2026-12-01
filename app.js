@@ -237,7 +237,7 @@ modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true});
 function showOps(role){
  modal.hidden=true;$("#opsShell").hidden=false;document.querySelector("main").hidden=true;$(".header").hidden=true;$(".footer").hidden=true;
  $("#roleLabel").textContent=role==="admin"?"ADMIN":"RESTAURANT";
- $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, cập nhật menu và trạng thái món.":"Kiểm tra và xác nhận Breakfast Pass một lần.";
+ $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, cập nhật menu và trạng thái món.":"Xem thông tin món và phản hồi của quán.";
  document.querySelectorAll(".admin-only,.stage-panel").forEach(el=>el.hidden=role!=="admin");
  $("#restaurantPanel").hidden=true;
  refresh().then(()=>{if(role==="admin"){loadOfferForm();renderAdminWeeklyMenu()}}).catch(report);
@@ -341,7 +341,7 @@ $("#campaignOfferForm").addEventListener("submit",async event=>{
    p_delivery_info:$("#offerDelivery").value.trim(),p_public_note:$("#offerNote").value.trim()
   });
   if(error)throw error;
-  message.style.color="#4e7c40";message.textContent="Đã lưu. Thông tin đã được công bố trên trang chủ.";
+  message.style.color="#4e7c40";message.textContent="Đã lưu thông tin quán phản hồi và công bố trên trang chủ.";
   await refresh();
  }catch(error){message.style.color="#bd5d3a";message.textContent=error.message||"Không lưu được thông tin."}
  finally{button.disabled=false}
