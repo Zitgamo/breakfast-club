@@ -19,7 +19,10 @@ Breakfast Club connects people who share the same local food need with a nearby 
 3. Apply migrations in order:
    - `supabase/migrations/20261201140542_ops_test_markers.sql`
    - `supabase/migrations/20261201180000_community_menu_feedback.sql`
-4. For an existing project already running v1-v4, apply the same v5 and v6 migration files above. They are additive and do not delete existing signups or poll votes.
+   - `supabase/migrations/20261201183000_menu_rolling_fallback.sql`
+   - `supabase/migrations/20261201184500_attribute_initial_dish_feedback.sql`
+   - `supabase/migrations/20261201190000_menu_partial_week_preservation.sql`
+5. For an existing project already running v1-v4, apply the migration files above in timestamp order. They are additive and do not delete existing signups or poll votes.
 5. In Project Settings → API, put the Project URL and anon/publishable key in `config.js`. Never put a service-role/secret key in this repository.
 6. GitHub Pages deploys from the repository root on pushes to `main`. Keep Pages source set to GitHub Actions.
 
