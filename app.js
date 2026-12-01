@@ -22,7 +22,7 @@ function render(){
  $("#progressValue").style.width=Math.min(100,total/target*100)+"%";
  $("#stageLabel").textContent=stages[summary.stage]||stages.collecting;
  $("#progressMessage").textContent=total>=target?"Đã đủ tín hiệu để bắt đầu thương lượng với quán. Chưa phải đơn hàng.":"Còn "+(target-total)+" lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.";
- $("#opsTotal").textContent=total;$("#opsPickup").textContent=summary.pickup||0;$("#opsDelivery").textContent=summary.delivery||0;$("#opsStage").textContent=stages[summary.stage]||stages.collecting;
+ $("#opsTotal").textContent=total;$("#opsTarget").textContent=target;$("#opsPickup").textContent=summary.pickup||0;$("#opsDelivery").textContent=summary.delivery||0;$("#opsStage").textContent=stages[summary.stage]||stages.collecting;
  document.querySelectorAll("[data-stage]").forEach(b=>b.classList.toggle("active",b.dataset.stage===summary.stage));
 }
 async function refresh(){
