@@ -2,13 +2,34 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const config = window.BREAKFAST_CONFIG || {};
-const live = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
-const db = live ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
+let db = null;
+let live = false;
+let initError = null;
+try {
+ const sdk = window.supabase;
+ if (config.supabaseUrl && config.supabaseAnonKey && typeof sdk?.createClient === "function") {
+  db = sdk.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+   global: { headers: { "x-client-info": "breakfast-club-web" } }
+  });
+  live = true;
+ } else {
+  initError = !sdk ? "Supabase SDK chưa tải được từ CDN." : "Thiếu URL hoặc publishable key trong config.js.";
+ }
+} catch (error) {
+ initError = error?.message || "Không khởi tạo được Supabase client.";
+ console.error("Breakfast Club: Supabase initialization failed", error);
+}
+if (!live) {
+ $("#previewStrip").hidden = false;
+ $("#previewStrip").setAttribute("title", initError || "Đang chạy dữ liệu cục bộ.");
+ console.warn("Breakfast Club is in local preview mode:", initError);
+}
 let target = 10;
 let summary = {total:0,pickup:0,delivery:0,stage:"collecting"};
 let timePoll = {close_order:0,delivery_by_730:0,total:0};
 const stages = {collecting:"ĐANG GOM QUAN TÂM",negotiating:"ĐANG THƯƠNG LƯỢNG",confirmed:"QUÁN ĐÃ ĐỒNG Ý",paused:"TẠM DỪNG"};
-if (!live) $("#previewStrip").hidden = false;
+
 
 function token(){
  const key="bc_visitor_token"; let value=localStorage.getItem(key);

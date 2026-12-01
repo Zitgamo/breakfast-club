@@ -1,0 +1,44 @@
+name: Website and Supabase health check
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: breakfast-club-health
+  cancel-in-progress: true
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check website and public Supabase RPCs
+        id: check
+        continue-on-error: true
+        run: node scripts/ops-check.mjs
+      - name: Open or update one alert issue
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+        with:
+          script: |
+            const title = "[OPS ALERT] Breakfast Club health check";
+            const issues = await github.rest.issues.listForRepo({owner:context.repo.owner,repo:context.repo.repo,state:"open",per_page:100});
+            const existing = issues.data.find(i=>i.title===title);
+            if (process.env.CHECK_OUTCOME !== "success") {
+              const body = "Automated health check failed at "+new Date().toISOString()+".\n\nRun: "+context.serverUrl+"/"+context.repo.owner+"/"+context.repo.repo+"/actions/runs/"+context.runId+"\n\nInspect workflow logs. No customer data is included.";
+              if(existing) await github.rest.issues.update({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,body});
+              else await github.rest.issues.create({owner:context.repo.owner,repo:context.repo.repo,title,body,});
+            } else if(existing) {
+              await github.rest.issues.createComment({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,body:"Health check recovered at "+new Date().toISOString()+". Latest run: "+context.serverUrl+"/"+context.repo.owner+"/"+context.repo.repo+"/actions/runs/"+context.runId});
+              await github.rest.issues.update({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,state:"closed"});
+            }
+      - name: Fail run when health check failed
+        if: steps.check.outcome != 'success'
+        run: exit 1
