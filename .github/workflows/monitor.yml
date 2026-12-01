@@ -34,7 +34,7 @@ jobs:
             if (process.env.CHECK_OUTCOME !== "success") {
               const body = "Automated health check failed at "+new Date().toISOString()+".\n\nRun: "+context.serverUrl+"/"+context.repo.owner+"/"+context.repo.repo+"/actions/runs/"+context.runId+"\n\nInspect workflow logs. No customer data is included.";
               if(existing) await github.rest.issues.update({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,body});
-              else await github.rest.issues.create({owner:context.repo.owner,repo:context.repo.repo,title,body,labels:["ops","automated-alert"].filter(Boolean)});
+              else await github.rest.issues.create({owner:context.repo.owner,repo:context.repo.repo,title,body,});
             } else if(existing) {
               await github.rest.issues.createComment({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,body:"Health check recovered at "+new Date().toISOString()+". Latest run: "+context.serverUrl+"/"+context.repo.owner+"/"+context.repo.repo+"/actions/runs/"+context.runId});
               await github.rest.issues.update({owner:context.repo.owner,repo:context.repo.repo,issue_number:existing.number,state:"closed"});
