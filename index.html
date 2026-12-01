@@ -44,6 +44,22 @@
    <p id="publicOfferNote"></p>
   </div>
  </div>
+  <div class="poll-card" id="orderTimePoll">
+   <div class="poll-top"><span class="kicker">HỎI NHANH CỘNG ĐỒNG</span><span class="anonymous">◉ Ẩn danh</span></div>
+   <h3>7:30 nên là mốc nào?</h3>
+   <p class="poll-intro">Chọn phương án phù hợp nhất với lịch sinh hoạt của bạn. Kết quả giúp Breakfast Club thiết kế cách nhận order.</p>
+   <div class="poll-choices">
+    <button type="button" class="poll-choice" data-poll-choice="close_order"><span class="poll-radio"></span><span><b>7:30 đóng nhận order</b><small>Quán chốt số lượng sau 7:30, rồi chuẩn bị và giao theo giờ đã thống nhất.</small></span></button>
+    <button type="button" class="poll-choice" data-poll-choice="delivery_by_730"><span class="poll-radio"></span><span><b>7:30 đồ ăn đã giao tới khách</b><small>Đặt sớm hơn để đồ ăn đến tay trước hoặc đúng 7:30.</small></span></button>
+   </div>
+   <div class="poll-results" id="pollResults" hidden>
+    <div class="poll-result-row"><span>Đóng order lúc 7:30</span><b id="pollCloseCount">0</b></div><div class="poll-bar"><span id="pollCloseBar"></span></div>
+    <div class="poll-result-row"><span>Giao tới khách lúc 7:30</span><b id="pollDeliveryCount">0</b></div><div class="poll-bar"><span id="pollDeliveryBar"></span></div>
+    <div class="poll-total" id="pollTotal">0 lượt bình chọn</div>
+   </div>
+   <div class="poll-feedback" id="pollFeedback" role="status" aria-live="polite">Mỗi thiết bị có một phiếu ẩn danh và có thể đổi lựa chọn.</div>
+   <p class="poll-disclaimer">Đây là khảo sát nhu cầu, chưa phải cam kết về giờ giao thực tế. Thời gian phục vụ sẽ được xác nhận với quán.</p>
+  </div>
 </section>
 
 <section class="how" id="how"><div class="section-head"><div class="kicker">ĐƠN GIẢN THÔI</div><h2>Ba bước, không rườm rà.</h2><p>Không app phức tạp. Không thu tiền hộ. Không bắt bạn tạo tài khoản.</p></div>
