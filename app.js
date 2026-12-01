@@ -16,6 +16,18 @@ function token(){
  return value;
 }
 function rows(){try{return JSON.parse(localStorage.getItem("bc_preview_signups")||"[]")}catch{return[]}}
+async function syncPreviewSignups(){
+ if(!live)return;
+ const pending=rows();
+ if(!pending.length)return;
+ for(const row of pending){
+  if(!row?.token||!["pickup","delivery"].includes(row.fulfillment))continue;
+  const {error}=await db.rpc("register_interest",{p_visitor_token:row.token,p_fulfillment:row.fulfillment});
+  if(error)throw error;
+ }
+ localStorage.removeItem("bc_preview_signups");
+ localStorage.removeItem("bc_preview_stage");
+}
 function render(){
  const total=Number(summary.total||0); target=Math.max(1,Number(summary.target||10));
  $("#totalCount").textContent=total;$("#targetCount").textContent=target;
@@ -210,7 +222,13 @@ $("#redeemForm").addEventListener("submit",async e=>{
  try{if(!live)throw new Error("Chưa kết nối hệ thống xác thực.");const {data,error}=await db.rpc("redeem_breakfast_pass",{p_code:$("#redeemCode").value.trim().toUpperCase()});if(error)throw error;out.classList.add(data.ok?"ok":"error");out.textContent=data.ok?"✓ MÃ HỢP LỆ — "+(data.fulfillment==="delivery"?"Giao tận nơi":"Khách tự lấy tại quán")+". Mã đã được đánh dấu sử dụng.":"MÃ KHÔNG DÙNG ĐƯỢC — "+(data.message||"Mã đã được sử dụng.")}catch(err){out.classList.add("error");out.textContent=err.message||"Không kiểm tra được mã."}$("#redeemCode").value="";
 });
 $("#opsShell").hidden=true;
-refresh().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
+(async()=>{
+ if(live){
+  try{await syncPreviewSignups()}
+  catch(e){console.warn("Breakfast Club: preview signup sync pending",e);feedback("Một số lượt quan tâm cũ chưa đồng bộ được. Hệ thống sẽ thử lại khi tải trang.",true)}
+ }
+ await refresh();
+})().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
 renderSelection(localStorage.getItem("bc_my_fulfillment")||getLocalSelection());
 window.setInterval(()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)},30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)});
