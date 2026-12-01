@@ -85,3 +85,5 @@
 .admin-menu-save{border:1px solid #dfe4d9;border-radius:5px;background:#f7f8f3;padding:8px 11px;color:var(--green);font-size:9px;font-weight:800}
 @media(max-width:900px){.weekly-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.community-menu{padding:20px 14px 55px}.weekly-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu-day{padding:13px;min-height:118px}.community-actions{grid-template-columns:1fr;gap:10px}.dish-suggestion-form{flex-direction:column}.dish-suggestion-form button{width:100%}.admin-menu-row{grid-template-columns:1fr 1fr;gap:7px}.admin-menu-row strong{grid-column:1/-1}.admin-menu-save{grid-column:1/-1}}
+
+.ops-grid[hidden],.restaurant-panel[hidden]{display:none!important}
