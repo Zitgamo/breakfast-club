@@ -4,60 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f7f3">
-<meta name="description" content="Breakfast Club — nền tảng để mọi người khởi xướng deal, tập hợp nhu cầu và kết nối trực tiếp với nhà cung cấp.">
+<meta name="description" content="Breakfast Club — tạo deal cộng đồng, chọn quán và chia sẻ review.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Breakfast Club — Ai cũng có thể tạo deal">
-<meta property="og:description" content="Bạn có nhu cầu? Khởi xướng deal. Bạn có hàng cần bán? Đưa deal lên. Cộng đồng cùng kết nối.">
+<meta property="og:description" content="Muốn ăn món gì? Tạo deal, rủ người cùng nhu cầu và review quán.">
 <meta name="twitter:card" content="summary">
-<title>Breakfast Club — Nền tảng tạo deal cộng đồng</title>
+<title>Breakfast Club — Tạo deal, review quán</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201-5">
+<link rel="stylesheet" href="styles.css?v=20261201-6">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script>
-<script src="config.js?v=20261201-5"></script>
-<script src="app.js?v=20261201-5" defer></script>
+<script src="config.js?v=20261201-6"></script>
+<script src="app.js?v=20261201-6" defer></script>
 </head>
 <body>
 <div class="preview-banner" id="previewBanner" hidden>ĐANG Ở CHẾ ĐỘ XEM TRƯỚC · Dữ liệu chỉ lưu trên thiết bị này</div>
 <header class="site-header">
  <a class="brand" href="#" aria-label="Breakfast Club trang chủ"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
  <nav class="desktop-nav" aria-label="Điều hướng chính">
-  <a href="#explore">Deal đang mở</a><a href="#merchantPath">Chủ quán</a><a href="#promoterPath">CTV / KOL</a><a href="#myDeals">Deal của tôi</a>
+  <a href="#explore">Khám phá deal</a>
+  <a href="#myDeals">Deal của tôi</a>
  </nav>
- <button class="button button-dark header-cta" data-open-create data-create-origin="merchant">Chủ quán: đăng deal <span>↗</span></button>
+ <button class="button button-dark header-cta" data-open-create>Tạo deal <span>↗</span></button>
 </header>
 
 <main>
-<section class="hero role-first-hero">
+<section class="hero creator-hero">
  <div class="hero-copy">
-  <div class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB · DEAL PLATFORM</div>
-  <h1>Chủ quán có deal.<br><em>Cộng đồng kéo khách.</em></h1>
-  <p class="hero-lede">Chủ quán đăng ưu đãi. CTV/KOL chọn deal, chia sẻ và rủ khách. Ai có nhu cầu cũng có thể tự khởi xướng deal.</p>
+  <div class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB</div>
+  <h1>Muốn ăn món gì?<br><em>Tạo deal, rủ thêm người.</em></h1>
+  <p class="hero-lede">Đề xuất món và quán mày thích. Tìm thêm người cùng nhu cầu. Đủ nhóm thì mày mang deal đi thương lượng.</p>
   <div class="hero-actions">
-   <a class="button button-dark" href="#explore">Xem deal đang mở <span>→</span></a>
-   <button class="button button-light" data-open-create data-create-origin="community">Tôi có ý tưởng mua chung</button>
+   <button class="button button-dark" data-open-create>Tạo deal <span>→</span></button>
+   <a class="button button-light" href="#explore">Xem deal đang mở</a>
   </div>
   <div class="hero-promise"><span>✓</span> Không ôm hàng · Không thu tiền · Không giao hàng</div>
- </div>
- <div class="hero-roles">
-  <article class="role-entry-card merchant-entry" id="merchantPath">
-   <span class="entry-kicker">01 · CHỦ QUÁN / NHÀ CUNG CẤP</span>
-   <div class="entry-icon">🏪</div>
-   <h2>Đăng deal để bán thêm</h2>
-   <p>Đưa món/hàng cần bán, giá ưu đãi, số lượng và khu vực lên platform.</p>
-   <div class="entry-tags"><span>Đăng ưu đãi</span><span>Chọn số lượng</span><span>Thêm hạn deal</span></div>
-   <button class="button button-light" data-open-create data-create-origin="merchant">Đăng deal từ quán <span>→</span></button>
-  </article>
-  <article class="role-entry-card promoter-entry" id="promoterPath">
-   <span class="entry-kicker">02 · CTV / KOL / NGƯỜI KÉO KHÁCH</span>
-   <div class="entry-icon">📣</div>
-   <h2>Chọn deal để rủ khách</h2>
-   <p>Chọn deal quán đang cần bán, lấy link và chia sẻ cho cộng đồng của mày.</p>
-   <div class="entry-steps"><b>Chọn deal</b><span>→</span><b>Chia sẻ link</b><span>→</span><b>Kéo khách</b></div>
-   <button class="button button-dark" data-show-origin="merchant">Chọn deal để chia sẻ <span>→</span></button>
-  </article>
  </div>
 </section>
 
@@ -70,16 +53,11 @@
 
 <section class="explore-section" id="explore">
  <div class="section-heading">
-  <div><div class="eyebrow">DEAL BOARD</div><h2>Deal nào đang cần bạn?</h2><p>CTV/KOL chọn deal từ quán để chia sẻ. Người mua chọn deal phù hợp để tham gia.</p></div>
+  <div><div class="eyebrow">CỘNG ĐỒNG ĐANG CẦN</div><h2>Deal đang tìm người</h2><p>Mỗi deal do một người đề xuất và phụ trách.</p></div>
   <button class="button button-outline" data-open-create>＋ Đăng deal mới</button>
  </div>
  <div class="discovery-tools">
-  <label class="search-box"><span>⌕</span><input id="dealSearch" type="search" placeholder="Tìm món, sản phẩm, quán hoặc khu vực…" autocomplete="off"><kbd>⌘ K</kbd></label>
-  <div class="origin-tabs" role="tablist" aria-label="Lọc theo nguồn deal">
-   <button class="origin-tab active" data-origin="all" role="tab" aria-selected="true">Tất cả deal</button>
-   <button class="origin-tab" data-origin="community" role="tab" aria-selected="false">Ý tưởng cộng đồng</button>
-   <button class="origin-tab" data-origin="merchant" role="tab" aria-selected="false">Deal từ quán</button>
-  </div>
+  <label class="search-box"><span>⌕</span><input id="dealSearch" type="search" placeholder="Tìm món, quán hoặc khu vực…" autocomplete="off"><kbd>⌘ K</kbd></label>
  </div>
  <div class="category-row" aria-label="Danh mục deal">
   <button class="category-chip active" data-category="all">Tất cả</button>
@@ -101,58 +79,50 @@
 </section>
 
 <section class="my-deals-section" id="myDeals">
- <div class="section-heading compact-heading"><div><div class="eyebrow">DEAL CỦA TÔI</div><h2>Deal tôi đang phụ trách</h2><p>Chủ quán và người khởi xướng cập nhật deal tại đây.</p></div></div>
+ <div class="section-heading compact-heading"><div><div class="eyebrow">GÓC CỦA TAO</div><h2>Deal tao khởi xướng</h2><p>Theo dõi người quan tâm, quán đề xuất và review của mày.</p></div></div>
  <div id="myDealsGrid" class="my-deals-grid"><div class="my-deals-empty">Chưa có deal nào do mày khởi xướng trên thiết bị này.</div></div>
 </section>
 
-<section class="community-entry">
- <div><b>Không thấy deal mình cần?</b><span>Đưa ý tưởng lên để tìm người cùng nhu cầu.</span></div>
- <button class="button button-outline" data-open-create data-create-origin="community">Tạo deal theo nhu cầu <span>→</span></button>
 </section>
 </main>
 
 <footer class="site-footer">
  <a class="brand" href="#"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
- <p>Chủ quán đăng deal · Cộng đồng kéo khách</p>
+ <p>Muốn gì, tạo deal đó.</p>
  <span>© 2026 Breakfast Club</span>
 </footer>
 
 <nav class="mobile-nav" aria-label="Điều hướng nhanh">
- <a href="#explore"><span>⌕</span>Deal</a>
- <button type="button" data-show-origin="merchant"><span>↗</span>Kéo khách</button>
- <button type="button" data-open-create data-create-origin="merchant"><span>＋</span>Chủ quán</button>
+ <a href="#explore"><span>⌕</span>Khám phá</a>
+ <button type="button" data-open-create><span>＋</span>Tạo deal</button>
+ <a href="#myDeals"><span>◎</span>Deal của tôi</a>
 </nav>
 
 <div class="modal-backdrop" id="createModal" hidden>
  <section class="create-dialog" role="dialog" aria-modal="true" aria-labelledby="createTitle">
   <button class="modal-close" id="closeCreate" type="button" aria-label="Đóng">×</button>
   <div class="eyebrow">START A DEAL / BẮT ĐẦU TỪ MỘT Ý TƯỞNG</div>
-  <h2 id="createTitle">Mày muốn tạo deal kiểu nào?</h2>
-  <p class="modal-intro" id="createIntro">Đăng nhu cầu để tìm người cùng mua.</p>
-  <div class="deal-type-switch">
-   <button type="button" class="deal-type-option active" data-create-type="community"><span>💡</span><b>Tôi có nhu cầu</b><small>Tìm người cùng mua.</small></button>
-   <button type="button" class="deal-type-option" data-create-type="merchant"><span>🏪</span><b>Tôi là chủ quán</b><small>Đăng ưu đãi để bán thêm.</small></button>
-  </div>
+  <h2 id="createTitle">Tạo deal mới</h2>
+  <p class="modal-intro" id="createIntro">Mày muốn mua gì và muốn rủ mọi người đến quán nào?</p>
   <form id="createDealForm">
    <input type="hidden" id="createOrigin" value="community">
-   <div class="form-section-title">THÔNG TIN DEAL</div>
-   <label class="field-label" for="dealTitle">Tên deal / món / sản phẩm <i>*</i></label>
+   <div class="form-section-title">MÀY MUỐN MUA GÌ?</div>
+   <label class="field-label" for="dealTitle">Món / sản phẩm muốn mua <i>*</i></label>
    <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Mì bò kho giá tốt cho dân văn phòng">
    <div class="form-two">
     <div><label class="field-label" for="dealCategory">Danh mục <i>*</i></label><select class="form-input" id="dealCategory" required><option value="Ăn uống">Ăn uống</option><option value="Cà phê">Cà phê</option><option value="Thực phẩm">Thực phẩm</option><option value="Hàng hóa">Hàng hóa</option><option value="Dịch vụ">Dịch vụ</option><option value="Khác">Khác</option></select></div>
     <div><label class="field-label" for="dealArea">Khu vực <i>*</i></label><input class="form-input" id="dealArea" maxlength="100" required placeholder="Ví dụ: Bình Thạnh, TP.HCM"></div>
    </div>
-   <label class="field-label" for="dealDescription">Mô tả ngắn</label>
-   <textarea class="form-input form-textarea" id="dealDescription" maxlength="600" rows="3" placeholder="Bạn muốn có deal này vì sao? Điều kiện mong muốn?"></textarea>
-   <label class="field-label" for="dealDiscussionUrl">Link kênh trao đổi (không bắt buộc)</label>
-   <input class="form-input" id="dealDiscussionUrl" type="url" maxlength="500" placeholder="https://zalo.me/… hoặc link nhóm Messenger">
-   <p class="field-hint">Người khởi xướng tạo nhóm trao đổi bên ngoài. Link chỉ hiện cho thành viên sau khi họ quan tâm deal.</p>
-
-   <div id="communityFields">
+   <label class="field-label" for="dealShopName">Quán muốn đề xuất</label>
+    <input class="form-input" id="dealShopName" maxlength="100" placeholder="Tên quán mày muốn rủ mọi người đến">
+    <p class="field-hint">Chưa chọn quán thì để trống, có thể bổ sung sau.</p>
+    <label class="field-label" for="dealDescription">Review quán / lý do đề xuất</label>
+    <textarea class="form-input form-textarea" id="dealDescription" maxlength="600" rows="3" placeholder="Món nào ngon? Giá thế nào? Vì sao mày chọn quán này? Chỉ chia sẻ trải nghiệm thật."></textarea>
+    <div id="communityFields">
     <div class="form-section-title">NHU CẦU CỘNG ĐỒNG</div>
     <div class="form-two">
-     <div><label class="field-label" for="targetPeople">Muốn tìm bao nhiêu người?</label><input class="form-input" id="targetPeople" type="number" min="2" max="10000" value="10"></div>
-     <div><label class="field-label" for="targetPrice">Mức giá mong muốn</label><input class="form-input" id="targetPrice" maxlength="80" placeholder="Ví dụ: dưới 35.000đ"></div>
+     <div><label class="field-label" for="targetPeople">Muốn rủ bao nhiêu người?</label><input class="form-input" id="targetPeople" type="number" min="2" max="10000" value="10"></div>
+     <div><label class="field-label" for="targetPrice">Giá mong muốn</label><input class="form-input" id="targetPrice" maxlength="80" placeholder="Ví dụ: dưới 35.000đ"></div>
     </div>
     <p class="field-hint">Đây là mục tiêu tập hợp nhu cầu, không phải cam kết số lượng hay giá bán.</p>
    </div>
@@ -171,8 +141,8 @@
     </div>
     <p class="field-hint warning-hint">Deal từ quán do người đăng tự cung cấp thông tin. Người mua cần tự xác minh điều kiện trực tiếp với quán trước khi giao dịch.</p>
    </div>
-   <div class="form-consent"><span>◉</span><p>Không cần tên, số điện thoại hay thanh toán để tạo ý tưởng. Mã quản lý deal được lưu trên trình duyệt này.</p></div>
-   <div class="form-actions"><button type="button" class="button button-light" id="cancelCreate">Để sau</button><button type="submit" class="button button-dark" id="submitDeal">Đăng deal <span>→</span></button></div>
+   <div class="form-consent"><span>◉</span><p>Mày không cần tài khoản hay cung cấp thông tin cá nhân. Mày là người khởi xướng và phụ trách deal này.</p></div>
+   <div class="form-actions"><button type="button" class="button button-light" id="cancelCreate">Để sau</button><button type="submit" class="button button-dark" id="submitDeal">Tạo deal <span>→</span></button></div>
    <div id="createMessage" class="form-message" role="status" aria-live="polite"></div>
   </form>
  </section>
