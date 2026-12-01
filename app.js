@@ -196,6 +196,6 @@ $("#redeemForm").addEventListener("submit",async e=>{
 $("#opsShell").hidden=true;
 refresh().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
 renderSelection(localStorage.getItem("bc_my_fulfillment")||getLocalSelection());
-window.setInterval(()=>{if(document.visibilityState==="visible"){refresh().catch(console.warn);refreshTimePoll().catch(console.warn)}},30000);
+window.setInterval(()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)},30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)});
 })();
