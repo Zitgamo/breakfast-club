@@ -9,7 +9,7 @@ const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
 const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 if(process.argv.includes("--static-only")){
- if(!localHtml.includes("Deal đang tìm người")) throw Error("Marketplace homepage marker missing in local files");
+ if(!localHtml.includes("Chọn deal mày thích")) throw Error("Marketplace homepage marker missing in local files");
  if(!localHtml.includes('id="dealGrid"') || !localApp.includes("get_deal_board") || !localCss.includes(".deal-grid")) {
   throw Error("Local marketplace assets do not match");
  }
@@ -38,7 +38,7 @@ async function rpc(name,args={}){
 try{
  const page=await get("/");
  const html=await page.text();
- if(!html.includes("Breakfast Club") || !html.includes("Deal đang tìm người")) throw Error("Marketplace homepage markers missing");
+ if(!html.includes("Breakfast Club") || !html.includes("Chọn deal mày thích")) throw Error("Marketplace homepage markers missing");
  await get("/config.js");
  const appResponse=await get("/app.js");
  const cssResponse=await get("/styles.css");
