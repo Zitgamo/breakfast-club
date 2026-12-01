@@ -6,6 +6,7 @@ const live = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supa
 const db = live ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
 const target = 10;
 let summary = {total:0,pickup:0,delivery:0,stage:"collecting"};
+let timePoll = {close_order:0,delivery_by_730:0,total:0};
 const stages = {collecting:"ĐANG GOM QUAN TÂM",negotiating:"ĐANG THƯƠNG LƯỢNG",confirmed:"QUÁN ĐÃ ĐỒNG Ý",paused:"TẠM DỪNG"};
 if (!live) $("#previewStrip").hidden = false;
 
@@ -25,9 +26,60 @@ function render(){
  document.querySelectorAll("[data-stage]").forEach(b=>b.classList.toggle("active",b.dataset.stage===summary.stage));
 }
 async function refresh(){
- if(!live){const r=rows();summary={total:r.length,pickup:r.filter(x=>x.fulfillment==="pickup").length,delivery:r.filter(x=>x.fulfillment==="delivery").length,stage:localStorage.getItem("bc_preview_stage")||"collecting"};render();return;}
- const {data,error}=await db.rpc("get_interest_summary");if(error)throw error;summary=data||summary;render();renderOffer(summary.offer,summary.stage);
+ if(!live){const r=rows();summary={total:r.length,pickup:r.filter(x=>x.fulfillment==="pickup").length,delivery:r.filter(x=>x.fulfillment==="delivery").length,stage:localStorage.getItem("bc_preview_stage")||"collecting"};render();await refreshTimePoll();return;}
+ const {data,error}=await db.rpc("get_interest_summary");if(error)throw error;summary=data||summary;render();renderOffer(summary.offer,summary.stage);await refreshTimePoll();
 }
+function renderTimePoll(){
+ const total=Number(timePoll.total||0);
+ const close=Number(timePoll.close_order||0);
+ const delivery=Number(timePoll.delivery_by_730||0);
+ $("#pollCloseCount").textContent=close;
+ $("#pollDeliveryCount").textContent=delivery;
+ $("#pollTotal").textContent=total+" lượt bình chọn";
+ $("#pollCloseBar").style.width=(total?close/total*100:0)+"%";
+ $("#pollDeliveryBar").style.width=(total?delivery/total*100:0)+"%";
+ $("#pollResults").hidden=false;
+ const selected=localStorage.getItem("bc_730_poll_choice");
+ document.querySelectorAll("[data-poll-choice]").forEach(button=>{
+  const active=button.dataset.pollChoice===selected;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",active?"true":"false");
+ });
+}
+async function refreshTimePoll(){
+ if(!live){
+  let votes={};try{votes=JSON.parse(localStorage.getItem("bc_730_poll_preview")||"{}")}catch{}
+  const values=Object.values(votes);
+  timePoll={close_order:values.filter(v=>v==="close_order").length,delivery_by_730:values.filter(v=>v==="delivery_by_730").length,total:values.length};
+  renderTimePoll();return;
+ }
+ const {data,error}=await db.rpc("get_order_time_poll");
+ if(error)throw error;
+ timePoll=data||timePoll;renderTimePoll();
+}
+async function castTimePoll(choice){
+ const buttons=document.querySelectorAll("[data-poll-choice]");
+ buttons.forEach(button=>button.disabled=true);
+ $("#pollFeedback").textContent="Đang ghi nhận lựa chọn…";
+ try{
+  const id=token();
+  if(live){
+   const {data,error}=await db.rpc("cast_order_time_vote",{p_visitor_token:id,p_choice:choice});
+   if(error)throw error;
+   localStorage.setItem("bc_730_poll_choice",choice);
+   await refreshTimePoll();
+   $("#pollFeedback").textContent=data?.changed?"Đã ghi nhận lựa chọn của bạn. Có thể đổi phiếu bất cứ lúc nào.":"Lựa chọn của bạn đã được ghi nhận.";
+  }else{
+   let votes={};try{votes=JSON.parse(localStorage.getItem("bc_730_poll_preview")||"{}")}catch{}
+   votes[id]=choice;localStorage.setItem("bc_730_poll_preview",JSON.stringify(votes));
+   localStorage.setItem("bc_730_poll_choice",choice);
+   await refreshTimePoll();
+   $("#pollFeedback").textContent="Đã lưu lựa chọn trong bản xem trước trên thiết bị này. Chưa gửi lên hệ thống chung.";
+  }
+ }catch(error){$("#pollFeedback").textContent=error.message||"Chưa ghi nhận được. Thử lại nhé."}
+ finally{buttons.forEach(button=>button.disabled=false)}
+}
+document.querySelectorAll("[data-poll-choice]").forEach(button=>button.addEventListener("click",()=>castTimePoll(button.dataset.pollChoice)));
 function feedback(message,error=false){$("#joinFeedback").textContent=message;$("#joinFeedback").style.color=error?"#bd5d3a":""}
 function renderSelection(choice){
  document.querySelectorAll(".choice").forEach(button=>{
@@ -144,6 +196,6 @@ $("#redeemForm").addEventListener("submit",async e=>{
 $("#opsShell").hidden=true;
 refresh().catch(e=>{console.error(e);if(live)feedback("Không tải được dữ liệu. Kiểm tra cấu hình Supabase.",true)});
 renderSelection(localStorage.getItem("bc_my_fulfillment")||getLocalSelection());
-window.setInterval(()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)},30000);
+window.setInterval(()=>{if(document.visibilityState==="visible"){refresh().catch(console.warn);refreshTimePoll().catch(console.warn)}},30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh().catch(console.warn)});
 })();
