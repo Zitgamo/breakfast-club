@@ -28,7 +28,7 @@
  <div class="campaign-card">
   <div class="campaign-main"><div class="kicker">CHIẾN DỊCH ĐẦU TIÊN <span>01 / 01</span></div>
    <div class="title-row"><div><h2>Phở buổi sáng</h2><p>Gom nhu cầu trước, thương lượng sau.</p></div><span class="stage-tag"><i></i><b id="stageLabel">ĐANG GOM QUAN TÂM</b></span></div>
-   <div class="meter-label"><span>Tín hiệu quan tâm</span><strong><span id="totalCount">0</span><small> / 10 người</small></strong></div><div class="meter"><span id="progressValue"></span></div><p class="meter-note" id="progressMessage">Còn 10 lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.</p>
+   <div class="meter-label"><span>Tín hiệu quan tâm</span><strong><span id="totalCount">0</span><small> / <span id="targetCount">10</span> người</small></strong></div><div class="meter"><span id="progressValue"></span></div><p class="meter-note" id="progressMessage">Còn 10 lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.</p>
   </div>
   <div class="join-box"><div class="join-heading"><span class="kicker">CHỌN CÁCH NHẬN PHẦN PHỞ</span><span class="anonymous">◉ Ẩn danh</span></div>
    <button class="choice" data-fulfillment="pickup"><span class="choice-icon">↗</span><span><b>Tự đến lấy tại quán</b><small>Chủ động thời gian, ghé lấy nhanh</small></span><strong>→</strong></button>
@@ -38,6 +38,7 @@
    <p class="fine-print">Đây là đăng ký quan tâm, chưa phải đơn hàng. Chưa cần thanh toán hay cung cấp thông tin cá nhân.</p>
   </div>
   <div class="campaign-foot"><span>✳</span><p><b>10 người là điểm bắt đầu.</b> Khi đủ 10 lượt, tụi mình mới gặp quán để hỏi về giá, khung giờ và khả năng giao hàng. Chỉ mở đặt món khi hai bên thống nhất.</p></div>
+  <div class="offer-card" id="myPassCard" hidden><div class="kicker">BREAKFAST PASS CỦA BẠN</div><h3>Nhận mã trên thiết bị này</h3><p>Đây là thiết bị đã đăng ký quan tâm. Khi quản trị viên phát pass, bạn có thể tự lấy mã tại đây mà không cần để lại thông tin liên hệ.</p><button class="button primary" type="button" id="checkMyPass">Kiểm tra / nhận Breakfast Pass →</button><p id="myPassResult" role="status"></p></div>
   <div class="offer-card" id="offerCard" hidden>
    <div class="kicker">ĐIỀU KIỆN ĐÃ THỐNG NHẤT VỚI QUÁN</div><h3>Thông tin đợt phở này</h3>
    <div class="offer-grid"><div><small>GIÁ ĐÃ CHỐT</small><b id="publicOfferPrice">—</b></div><div><small>THỜI GIAN LẤY</small><b id="publicOfferPickup">—</b></div><div><small>GIAO HÀNG</small><b id="publicOfferDelivery">—</b></div></div>
@@ -85,7 +86,7 @@
    <button class="button primary full" type="submit">Lưu và công bố thông tin →</button><div id="offerMessage" class="form-message" role="status"></div>
   </form>
  </div>
- <div class="ops-grid"><div class="panel admin-only"><div class="panel-head"><div><div class="kicker">ONE-TIME PASS</div><h2>Phát Breakfast Pass</h2></div><span>🎟️</span></div><p>Chỉ phát sau khi quán đã đồng ý. Mỗi mã dùng được đúng một lần.</p><label for="passFulfillment">Hình thức nhận</label><select id="passFulfillment"><option value="pickup">Tự lấy tại quán</option><option value="delivery">Giao tận nơi</option></select><button id="issuePass" class="button primary full">Tạo mã pass →</button><div id="newPass" class="new-pass" hidden></div></div>
+ <div class="ops-grid"><div class="panel admin-only"><div class="panel-head"><div><div class="kicker">ONE-TIME PASS</div><h2>Phát Breakfast Pass</h2></div><span>🎟️</span></div><p>Chỉ phát sau khi quán đã đồng ý. Mỗi mã dùng được đúng một lần.</p><label for="passVisitor">Chọn lượt đăng ký cần phát pass</label><select id="passVisitor"></select><button id="issuePass" class="button primary full">Tạo mã pass →</button><div id="newPass" class="new-pass" hidden></div></div>
  <div class="panel admin-only"><div class="panel-head"><div><div class="kicker">PASS REGISTER</div><h2>Mã đã phát gần đây</h2></div><button id="refreshPasses">Làm mới ↻</button></div><div id="passList"><p class="empty">Chưa có mã nào được phát.</p></div></div></div>
  <div class="panel restaurant-panel" id="restaurantPanel" hidden><div class="panel-head"><div><div class="kicker">RESTAURANT DESK</div><h2>Kiểm tra Breakfast Pass</h2></div><span>✓</span></div><p>Nhập mã khách đưa. Mã hợp lệ sẽ được đánh dấu đã sử dụng ngay, không thể dùng lần thứ hai.</p><form id="redeemForm" class="redeem"><input id="redeemCode" autocomplete="off" placeholder="VD: BC-A1B2C3D4" required><button class="button primary" type="submit">Kiểm tra mã →</button></form><div id="redeemResult" class="redeem-result" role="status"></div></div>
  <div class="ops-note">ⓘ <span>Đăng ký quan tâm chỉ lưu lựa chọn nhận hàng và một mã ngẫu nhiên để chống đăng ký trùng trên cùng thiết bị. Không lưu tên, số điện thoại, email hay địa chỉ khách hàng.</span></div><button id="backHome" class="back-home">← Trở về trang chủ</button>
