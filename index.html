@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f7f3">
-<meta name="description" content="Tạo deal, rủ người cùng mua, review quán.">
+<meta name="description" content="Tạo deal đồ uống theo brand hoặc món ăn theo quán đáng thử.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Breakfast Club — Ai cũng có thể tạo deal">
-<meta property="og:description" content="Muốn ăn món gì? Tạo deal, rủ người cùng nhu cầu và review quán.">
+<meta property="og:description" content="Chọn thức uống theo brand hoặc món ăn có quán thật sự đáng thử. Rủ hội cùng deal.">
 <meta name="twitter:card" content="summary">
 <title>Breakfast Club — Tạo deal, rủ hội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201-7">
+<link rel="stylesheet" href="styles.css?v=20261201-8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script>
-<script src="config.js?v=20261201-7"></script>
-<script src="app.js?v=20261201-7" defer></script>
+<script src="config.js?v=20261201-8"></script>
+<script src="app.js?v=20261201-8" defer></script>
 </head>
 <body>
 <div class="preview-banner" id="previewBanner" hidden>ĐANG Ở CHẾ ĐỘ XEM TRƯỚC · Dữ liệu chỉ lưu trên thiết bị này</div>
@@ -65,14 +65,10 @@
  <div class="discovery-tools">
   <label class="search-box"><span>⌕</span><input id="dealSearch" type="search" placeholder="Tìm món hoặc quán…" autocomplete="off"><kbd>⌘ K</kbd></label>
  </div>
- <div class="category-row" aria-label="Danh mục deal">
+ <div class="category-row" aria-label="Lọc deal">
   <button class="category-chip active" data-category="all">Tất cả</button>
-  <button class="category-chip" data-category="Ăn uống">🍜 Ăn uống</button>
-  <button class="category-chip" data-category="Cà phê">☕ Cà phê</button>
-  <button class="category-chip" data-category="Thực phẩm">🥬 Thực phẩm</button>
-  <button class="category-chip" data-category="Hàng hóa">📦 Hàng hóa</button>
-  <button class="category-chip" data-category="Dịch vụ">🛠️ Dịch vụ</button>
-  <button class="category-chip" data-category="Khác">＋ Khác</button>
+  <button class="category-chip" data-category="Đồ uống">🥤 Đồ uống</button>
+  <button class="category-chip" data-category="Món ăn">🍜 Món ăn</button>
  </div>
  <div class="results-meta"><span id="resultsCount">Đang tải…</span><span class="sort-label">MỚI NHẤT</span></div>
  <div class="deal-grid" id="dealGrid" aria-live="polite">
@@ -110,40 +106,36 @@
   <p class="modal-intro" id="createIntro">Món gì? Quán nào?</p>
   <form id="createDealForm">
    <input type="hidden" id="createOrigin" value="community">
-   <div class="form-section-title">MÀY MUỐN MUA GÌ?</div>
-   <label class="field-label" for="dealTitle">Món / sản phẩm muốn mua <i>*</i></label>
-   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Mì bò kho">
+   <input type="hidden" id="dealKind" value="drink">
+   <div class="form-section-title">CHỌN LOẠI DEAL</div>
+   <div class="choice-type-grid" role="group" aria-label="Loại deal">
+    <button class="choice-type-btn active" type="button" data-deal-type="drink" aria-pressed="true"><span>🥤</span><b>Đồ uống</b><small>Brand + món signature</small></button>
+    <button class="choice-type-btn" type="button" data-deal-type="food" aria-pressed="false"><span>🍜</span><b>Món ăn</b><small>Quán đáng chọn + điểm đặc biệt</small></button>
+   </div>
+   <div class="form-section-title">MÓN MÀY MUỐN RỦ MỌI NGƯỜI</div>
+   <label class="field-label" id="dealTitleLabel" for="dealTitle">Tên thức uống cụ thể <i>*</i></label>
+   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Trà ô long kem cheese">
    <div class="form-two">
-    <div><label class="field-label" for="dealCategory">Danh mục <i>*</i></label><select class="form-input" id="dealCategory" required><option value="Ăn uống">Ăn uống</option><option value="Cà phê">Cà phê</option><option value="Thực phẩm">Thực phẩm</option><option value="Hàng hóa">Hàng hóa</option><option value="Dịch vụ">Dịch vụ</option><option value="Khác">Khác</option></select></div>
+    <div><label class="field-label" id="dealShopNameLabel" for="dealShopName">Thương hiệu <i>*</i></label><input class="form-input" id="dealShopName" maxlength="100" required placeholder="Ví dụ: Katinat, Phê La…"></div>
     <div><label class="field-label" for="dealArea">Khu vực <i>*</i></label><input class="form-input" id="dealArea" maxlength="100" required placeholder="Ví dụ: Bình Thạnh, TP.HCM"></div>
    </div>
-   <label class="field-label" for="dealShopName">Quán muốn đề xuất</label>
-    <input class="form-input" id="dealShopName" maxlength="100" placeholder="Tên quán mày muốn rủ mọi người đến">
-    <p class="field-hint">Có thể chọn quán sau.</p>
-    <label class="field-label" for="dealDescription">Review quán / lý do đề xuất</label>
-    <textarea class="form-input form-textarea" id="dealDescription" maxlength="600" rows="3" placeholder="Món nào ngon? Vì sao mày thích quán này?"></textarea>
-    <div id="communityFields">
-    <div class="form-section-title">NHU CẦU CỘNG ĐỒNG</div>
+   <label class="field-label" for="dealReason">Điểm khiến món này đáng thử <i>*</i></label>
+   <select class="form-input" id="dealReason" required>
+    <option value="" selected disabled>Chọn lý do nổi bật…</option>
+    <option value="Món signature của thương hiệu">Món signature của thương hiệu</option>
+    <option value="Công thức hoặc hương vị riêng">Công thức hoặc hương vị riêng</option>
+    <option value="Thức uống đáng thử vì giá tốt">Đáng thử vì giá tốt</option>
+   </select>
+   <label class="field-label" for="dealDescription">Nói cụ thể hơn <i>*</i></label>
+   <textarea class="form-input form-textarea" id="dealDescription" maxlength="500" minlength="10" rows="2" required placeholder="Vị gì đặc biệt? Mày thích điểm nào?"></textarea>
+   <p class="field-hint" id="dealReasonHint">Nói bằng trải nghiệm thật. Đây là góc nhìn của người đề xuất.</p>
+   <div id="communityFields">
+    <div class="form-section-title">RỦ HỘI CÙNG MUA</div>
     <div class="form-two">
      <div><label class="field-label" for="targetPeople">Muốn rủ bao nhiêu người?</label><input class="form-input" id="targetPeople" type="number" min="2" max="10000" value="10"></div>
      <div><label class="field-label" for="targetPrice">Giá mong muốn</label><input class="form-input" id="targetPrice" maxlength="80" placeholder="Ví dụ: dưới 35.000đ"></div>
     </div>
     <p class="field-hint">Chỉ là mục tiêu, chưa phải cam kết.</p>
-   </div>
-
-   <div id="merchantFields" hidden>
-    <div class="form-section-title">DEAL TỪ NHÀ CUNG CẤP</div>
-    <label class="field-label" for="merchantName">Tên quán / nhà cung cấp <i>*</i></label>
-    <input class="form-input" id="merchantName" maxlength="100" placeholder="Tên quán hoặc đơn vị">
-    <div class="form-two">
-     <div><label class="field-label" for="offerPrice">Giá / điều kiện deal <i>*</i></label><input class="form-input" id="offerPrice" maxlength="80" placeholder="Ví dụ: 29.000đ / phần"></div>
-     <div><label class="field-label" for="availableQuantity">Số lượng có thể cung cấp</label><input class="form-input" id="availableQuantity" type="number" min="1" max="1000000" placeholder="Ví dụ: 50"></div>
-    </div>
-    <div class="form-two">
-     <div><label class="field-label" for="merchantTarget">Số người tối thiểu</label><input class="form-input" id="merchantTarget" type="number" min="2" max="10000" value="10"></div>
-     <div><label class="field-label" for="expiresOn">Hạn deal</label><input class="form-input" id="expiresOn" type="date"></div>
-    </div>
-    <p class="field-hint warning-hint">Deal từ quán do người đăng tự cung cấp thông tin. Người mua cần tự xác minh điều kiện trực tiếp với quán trước khi giao dịch.</p>
    </div>
    <div class="form-consent"><span>◉</span><p>Ẩn danh · Không thu tiền trước.</p></div>
    <div class="form-actions"><button type="button" class="button button-light" id="cancelCreate">Để sau</button><button type="submit" class="button button-dark" id="submitDeal">Tạo deal <span>→</span></button></div>
