@@ -11,14 +11,28 @@ permissions:
   contents: read
 jobs:
   backup:
-    if: inputs.confirm_backup == true && secrets.SUPABASE_DB_URL != '' && secrets.BACKUP_ENCRYPTION_PASSPHRASE != ''
+    if: inputs.confirm_backup == true
     runs-on: ubuntu-latest
     steps:
-      - name: Install PostgreSQL client
+      - name: Check required secrets
+        id: preflight
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_ENCRYPTION_PASSPHRASE" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Backup skipped. Add SUPABASE_DB_URL and BACKUP_ENCRYPTION_PASSPHRASE repository secrets first."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install PostgreSQL client and GPG
+        if: steps.preflight.outputs.ready == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client gnupg
       - name: Dump and encrypt database
+        if: steps.preflight.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
@@ -29,6 +43,7 @@ jobs:
           gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_ENCRYPTION_PASSPHRASE" --output breakfast-club.dump.gpg breakfast-club.dump
           rm -f breakfast-club.dump
       - name: Store encrypted backup artifact
+        if: steps.preflight.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: supabase-backup-${{ github.run_id }}
