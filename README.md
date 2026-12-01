@@ -1,84 +1,72 @@
 # Breakfast Club
 
-A privacy-first mobile MVP for the first campaign: phở buổi sáng.
+Privacy-first breakfast campaign. Public participation stores only a random browser UUID and the selected fulfilment option. No name, phone, email, address, or account is requested from customers.
 
 ## Included
 
-- Responsive public landing page and anonymous interest registration.
-- Only a random browser token and the fulfilment choice (pickup / delivery) are stored. No name, phone, email, address, or account is requested.
-- Public aggregate counter; individual signup rows are never exposed.
-- Admin dashboard to view demand and set campaign stage.
-- One-time Breakfast Pass issuance, gated until the campaign is marked as agreed with the restaurant.
-- Restaurant desk for one-time pass redemption.
-- GitHub Pages workflow.
+- Responsive landing page, anonymous interest signup and 7:30 preference poll.
+- Aggregate-only public counters; individual registrations remain private.
+- Configurable campaign threshold, default 10.
+- Admin and restaurant roles, agreed-offer publication, one-time Breakfast Pass issuance and redemption.
+- Anonymous pass self-claim: a customer retrieves a pass on the same browser that registered interest, without giving contact details.
+- Single GitHub Pages deployment workflow: `.github/workflows/deploy.yml`.
 
-## Preview mode vs live mode
-
-Until Supabase is configured, the site runs in preview mode. Signups are stored only in the current browser and are not shared with other visitors. Do not use preview counts to measure real demand.
-
-## Enable shared signups and operations
+## Supabase setup
 
 1. Create a Supabase project.
-2. In Supabase SQL Editor, run the complete file at supabase/schema.sql.
-3. In Supabase Project Settings → API, copy the Project URL and anon / publishable key.
-4. Add those values to config.js:
+2. For a new project, run the complete `supabase/schema.sql` in SQL Editor.
+3. For an existing project that already ran `schema.sql`, `upgrade-v2.sql`, and `upgrade-v3.sql`, run `supabase/upgrade-v4.sql` once. It is additive/idempotent for the new structures and does not drop tables or delete existing rows.
+4. In Project Settings → API, copy the Project URL and anon/publishable key into `config.js`. The publishable key is intended for browser use. Never put a service-role/secret key in this repository.
+5. In Authentication → Users, create operator accounts, then grant roles using their auth UUIDs:
 
-   window.BREAKFAST_CONFIG = {
-     supabaseUrl: "https://YOUR-PROJECT.supabase.co",
-     supabaseAnonKey: "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY"
-   };
+```sql
+insert into public.app_users (user_id, role) values
+  ('ADMIN_AUTH_USER_UUID', 'admin'),
+  ('RESTAURANT_AUTH_USER_UUID', 'restaurant');
+```
 
-   The anon / publishable key is intended for browser use. Never put a service_role key in this repository.
-
-5. In Supabase Authentication → Users, create an admin login and a restaurant login. Copy the UUID for each user.
-6. Run this in Supabase SQL Editor, replacing the UUID placeholders:
-
-   insert into public.app_users (user_id, role) values
-     ('ADMIN_AUTH_USER_UUID', 'admin'),
-     ('RESTAURANT_AUTH_USER_UUID', 'restaurant');
-
-7. Commit the updated config.js to GitHub. The Pages workflow will publish the updated site.
+6. GitHub Pages deploys from the repository root on pushes to `main`. Keep Pages source set to GitHub Actions.
 
 ## Campaign flow
 
-1. Visitors register interest anonymously.
-2. At 10 interests, the admin can set the campaign to “Đang thương lượng”.
-3. Meet the restaurant and agree on actual terms. Only then set “Quán đã đồng ý”.
-4. Admin issues an individual Breakfast Pass and sends its code to the customer.
-5. Restaurant signs in and redeems the code. The database allows only one successful redemption.
-6. Customers pay the restaurant directly. This MVP does not collect payments.
+1. Visitors register anonymously. The database accepts one signup per browser token.
+2. The default threshold is 10. Admin can change it in Supabase:
 
-## Deploy
+```sql
+update public.campaign_settings set interest_target = 15 where id = 1;
+```
 
-The workflow at .github/workflows/deploy.yml publishes the repository root to GitHub Pages on pushes to main. In repository Settings → Pages, select GitHub Actions as the source if it is not selected yet. Check the Actions tab for the deployment URL.
+3. Once the threshold is reached, admin can move the campaign to negotiation. Only after the restaurant confirms actual terms should the stage be set to confirmed.
+4. Admin selects an existing anonymous signup in the dashboard and issues its pass.
+5. The customer opens the same browser/device used to register and taps “Kiểm tra / nhận Breakfast Pass”. The pass is returned only for that browser token and only while the campaign is confirmed. No contact data is collected.
+6. Restaurant redeems the code once. Customers pay the restaurant directly; this MVP does not collect payments.
+
+## Abuse prevention: what it does and does not do
+
+The v4 SQL applies server-side database rate limits: at most 8 changed signup/poll writes per visitor UUID per hour, plus global ceilings of 80 signup writes and 160 poll writes per hour. Rate-limit accounting is atomic across concurrent requests. Existing signup rows and poll votes are retained.
+
+**This reduces** repeated writes from a single stored browser token, accidental rapid toggling, and high-volume bursts; global ceilings also cap how many writes can enter the campaign in an hour even when an attacker rotates UUIDs.
+
+**This does not prove one human equals one vote.** A determined attacker can generate fresh UUIDs and consume the global allowance, or wait for the window to roll over. Because this privacy-first design does not store IP addresses or require identity, database-only limits cannot reliably identify a person or distinguish a household sharing a network. A global cap can also temporarily throttle legitimate visitors during a sudden traffic spike.
+
+For a public campaign where the 10-person threshold drives a real commercial decision, add Cloudflare Turnstile (or another challenge) verified server-side by a Supabase Edge Function before accepting writes. Do not trust a client-side “captcha passed” flag. Turnstile raises the cost of scripted abuse but is not perfect proof of unique humans and may still be bypassed by sophisticated automation or human-solving services. Do not treat raw interest count as audited unique people.
 
 ## Privacy and security
 
-- Public users submit a random UUID and a fulfilment choice only.
-- Public users can call an aggregate-only RPC; they cannot read individual signup rows.
-- Operator access uses Supabase Auth and server-side role checks.
-- Pass redemption is an atomic database update; a code cannot be redeemed twice.
-- Do not request customer contact or delivery address until the restaurant has agreed and the customer chooses to place an actual order. Keep that later workflow separate and minimal.
+- No customer name, phone, email, street address, or account is collected during interest registration.
+- Public users can read aggregate counters only; RLS blocks direct table access.
+- A random browser token acts as a bearer capability for self-claiming a pass. Anyone who copies that token could claim the associated pass; protect local browser storage and do not expose tokens in URLs or logs.
+- Operator actions require Supabase Auth and server-side role checks.
+- Pass redemption is atomic and one-time.
+- Never put a service-role key in frontend code.
+- Do not ask for contact/delivery details unless the customer later chooses to place a real order and the restaurant requires the minimum details to fulfil it.
 
-## Scope
+## Preview mode
 
-This is a first-campaign MVP, not a payment or delivery-management platform. Price, opening hours, delivery area, and restaurant participation must be confirmed directly before orders are accepted.
+If Supabase URL/key are absent, the page uses local browser-only preview data. Preview counts are not shared and must not be used as real demand.
 
-## v2 improvements
+## Migrations
 
-- Share button uses the native share sheet where supported, with a copy-link fallback.
-- Public interest counter refreshes every 30 seconds and when the tab becomes visible.
-- Visitors can switch between pickup / delivery on the same anonymous device token without creating a second signup.
-- After the restaurant agreement is confirmed, an admin can publish the agreed price, pickup window, delivery conditions, and a customer-facing note. The public page only reveals this information after the campaign reaches the confirmed stage.
-- Existing Supabase projects must run `supabase/upgrade-v2.sql` once in SQL Editor. New projects can use the updated complete `supabase/schema.sql`.
-
-
-## v3: 7:30 order-time poll
-
-The public page now asks visitors to choose between:
-- 7:30 is the order cutoff.
-- The food must have reached the customer by 7:30.
-
-Votes are anonymous and can be changed from the same browser token. Aggregate counts are public; individual votes are not. The poll is a preference survey, not a delivery-time promise.
-
-Existing Supabase projects must run `supabase/upgrade-v3.sql` after v2. Fresh projects can run the complete `supabase/schema.sql`.
+- New project: run `supabase/schema.sql` once.
+- Existing project already on v1–v3: run `supabase/upgrade-v4.sql` once.
+- v4 adds rate-limit event storage, configurable `interest_target`, and visitor-token pass claiming. It does not drop tables or delete existing data.
