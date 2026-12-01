@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [ops/supabase-audit-v5]
 permissions:
   contents: read
   issues: write
