@@ -64,3 +64,24 @@ GitHub repository access does not reveal live Supabase database configuration, A
 - Supabase Auth leaked-password protection is disabled. The available database connector cannot change this Auth setting; enable it in Supabase Auth password/security settings when convenient.
 - Logs contain historical 400/401 auth/RPC attempts and PostgreSQL errors, including prior permission tests and audit-query errors. The current public aggregate RPC health check succeeds; inspect new failures by timestamp rather than treating the historical entries as active incidents.
 - The scheduled health and report workflows were successfully exercised by a push to the temporary audit branch. The report issue is `[OPS REPORT] Breakfast Club — báo cáo hằng ngày`. The GitHub connector exposes read-only workflow-run inspection but not the workflow-dispatch POST endpoint; branch-push execution exercised the same jobs.
+
+
+## Community-only model and v6 menu feedback
+
+Breakfast Club's public proposition is a connector, not a food seller or fulfilment operator. Do not accept orders, payments, deposits, inventory, delivery jobs, refunds, or food-quality complaints. The customer and restaurant communicate and transact directly if they choose.
+
+The 2026-12-01 Messenger feedback summary (captured in `CUSTOMER_INSIGHTS.md`) introduced:
+- Seven-day proposed menu rotation: phở, bún bò, mì bò kho, bún riêu, cơm tấm, plus community-choice weekend slots.
+- Anonymous dish suggestions and one vote per browser token for the following day.
+- A 07:30 AM poll about the preferred time to aggregate interest. This is not an order deadline or delivery commitment.
+- Menu availability states: proposed, restaurant-confirmed available, sold out, weekend-only, or community-choice.
+
+Important operating rules:
+- Every seeded menu day is marked proposed. Never present it as a restaurant-confirmed menu until the restaurant has actually confirmed it.
+- The initial mì bò kho item is labeled as a member suggestion based on the owner's report of a Messenger conversation. It is not a signup or a vote.
+- The other dishes are starter ideas, not verified restaurant availability.
+- The menu history includes only days whose status was updated to available, sold out, or weekend-only.
+- Public dish suggestions and votes store random browser UUIDs only. Do not collect or display the contributor's identity.
+- Admin menu changes are performed in the authenticated admin panel using the `set_weekly_menu_day` RPC. Only mark availability after checking with the restaurant.
+
+The legacy Breakfast Pass / redemption tables and UI code are retained for backward compatibility but are hidden from the current public proposition. Do not activate or promote them unless the product owner explicitly changes the connection-only model.
