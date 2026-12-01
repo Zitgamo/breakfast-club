@@ -18,7 +18,7 @@ for(const asset of ["styles.css?v=20261201-4","config.js?v=20261201-4","app.js?v
 for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status"]) {
   if(!app.includes(rpc)) throw Error("Expected marketplace RPC missing: "+rpc);
 }
-for(const copy of ["Ý tưởng cộng đồng","DEAL TỪ QUÁN","Không ôm hàng","Không thu tiền"]) {
+for(const copy of ["Ý tưởng cộng đồng","Deal từ quán","Không ôm hàng","Không thu tiền"]) {
   if(!html.includes(copy)) throw Error("Missing marketplace proposition text: "+copy);
 }
 if(!css.includes(".deal-grid") || !css.includes("@media(max-width:700px)")) throw Error("Marketplace responsive layout missing");
