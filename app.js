@@ -237,9 +237,9 @@ modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true});
 function showOps(role){
  modal.hidden=true;$("#opsShell").hidden=false;document.querySelector("main").hidden=true;$(".header").hidden=true;$(".footer").hidden=true;
  $("#roleLabel").textContent=role==="admin"?"ADMIN":"RESTAURANT";
- $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, chốt trạng thái và phát mã cho khách.":"Kiểm tra và xác nhận Breakfast Pass một lần.";
+ $("#opsSubtitle").textContent=role==="admin"?"Theo dõi nhu cầu, cập nhật menu và trạng thái món.":"Kiểm tra và xác nhận Breakfast Pass một lần.";
  document.querySelectorAll(".admin-only,.stage-panel").forEach(el=>el.hidden=role!=="admin");
- $("#restaurantPanel").hidden=role!=="restaurant"&&role!=="admin";
+ $("#restaurantPanel").hidden=true;
  refresh().then(()=>{if(role==="admin"){loadOfferForm();renderAdminWeeklyMenu()}}).catch(report);
 }
 function report(e){console.error(e);alert(e.message||"Có lỗi xảy ra. Vui lòng thử lại.")}
