@@ -69,7 +69,7 @@ end;
 $$;
 
 create or replace function public.update_interest_choice(p_visitor_token uuid,p_fulfillment text)
-returns jsonb language plpgsql security definer set search_path=public as $
+returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_inserted integer:=0; v_updated integer:=0;
 begin
  if p_visitor_token is null then raise exception 'Thiếu mã phiên đăng ký.'; end if;
@@ -83,10 +83,10 @@ begin
  get diagnostics v_updated=row_count;
  return jsonb_build_object('inserted',false,'updated',v_updated=1);
 end;
-$;
+$$;
 
 create or replace function public.save_campaign_offer(p_price_text text,p_pickup_window text,p_delivery_info text,p_public_note text)
-returns jsonb language plpgsql security definer set search_path=public as $
+returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_role text; v_stage text;
 begin
  select role into v_role from public.app_users where user_id=auth.uid();
@@ -107,7 +107,7 @@ begin
  delivery_info=excluded.delivery_info,public_note=excluded.public_note,updated_at=now();
  return jsonb_build_object('saved',true);
 end;
-$;
+$$;
 
 create or replace function public.get_my_role()
 returns text language sql stable security definer set search_path=public as $$
