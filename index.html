@@ -2,16 +2,16 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f4ec">
-<meta name="description" content="Gom nhu cầu ăn phở buổi sáng cùng Breakfast Club. Không thu tiền trước, không cần cung cấp thông tin cá nhân.">
+<meta name="description" content="Breakfast Club kết nối nhu cầu ăn sáng theo nhóm với quán địa phương. Không nhận đơn, không thu tiền, không giao đồ ăn.">
 <meta property="og:type" content="website"><meta property="og:title" content="Breakfast Club — Bữa sáng ngon hơn khi đi cùng nhau"><meta property="og:description" content="Góp một tín hiệu quan tâm. Đủ 10 người, tụi mình mang nhu cầu đến thương lượng với quán."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Breakfast Club — Phở buổi sáng"><meta name="twitter:description" content="Không thu tiền trước. Không cần để lại số điện thoại.">
 <title>Breakfast Club — Bữa sáng ngon hơn khi đi cùng nhau</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201-2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script><script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script><script src="config.js?v=20261201-2"></script><script src="app.js?v=20261201-2" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261201-3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script><script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script><script src="config.js?v=20261201-3"></script><script src="app.js?v=20261201-3" defer></script>
 </head>
 <body>
 <div class="preview-strip" id="previewStrip" hidden><span class="dot"></span>BẢN XEM TRƯỚC · Chưa kết nối dữ liệu thật — đăng ký hiện chỉ lưu trên thiết bị này</div>
-<header class="header"><a class="brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><nav><a href="#how">Cách hoạt động</a><a href="#promise">Cam kết</a><a class="nav-cta" href="#join">Tham gia ↗</a></nav><a class="mobile-cta" href="#join">Tham gia</a></header>
+<header class="header"><a class="brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><nav><a href="#how">Cách hoạt động</a><a href="#menu">Menu & bình chọn</a><a href="#promise">Cam kết</a><a class="nav-cta" href="#join">Tham gia ↗</a></nav><a class="mobile-cta" href="#join">Tham gia</a></header>
 <main>
 <section class="hero">
  <div class="hero-copy">
@@ -30,14 +30,14 @@
    <div class="title-row"><div><h2>Phở buổi sáng</h2><p>Gom nhu cầu trước, thương lượng sau.</p></div><span class="stage-tag"><i></i><b id="stageLabel">ĐANG GOM QUAN TÂM</b></span></div>
    <div class="meter-label"><span>Tín hiệu quan tâm</span><strong><span id="totalCount">0</span><small> / <span id="targetCount">10</span> người</small></strong></div><div class="meter"><span id="progressValue"></span></div><p class="meter-note" id="progressMessage">Còn 10 lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.</p>
   </div>
-  <div class="join-box"><div class="join-heading"><span class="kicker">CHỌN CÁCH NHẬN PHẦN PHỞ</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <button class="choice" data-fulfillment="pickup"><span class="choice-icon">↗</span><span><b>Tự đến lấy tại quán</b><small>Chủ động thời gian, ghé lấy nhanh</small></span><strong>→</strong></button>
-   <button class="choice" data-fulfillment="delivery"><span class="choice-icon delivery">⌁</span><span><b>Muốn được giao tận nơi</b><small>Gom nhu cầu giao hàng để hỏi quán</small></span><strong>→</strong></button>
+  <div class="join-box"><div class="join-heading"><span class="kicker">NHU CẦU NHẬN MÓN</span><span class="anonymous">◉ Ẩn danh</span></div>
+   <button class="choice" data-fulfillment="pickup"><span class="choice-icon">↗</span><span><b>Tôi có thể tự đến quán</b><small>Nếu có món phù hợp, tôi sẽ tự trao đổi với quán</small></span><strong>→</strong></button>
+   <button class="choice" data-fulfillment="delivery"><span class="choice-icon delivery">⌁</span><span><b>Tôi quan tâm nếu quán có giao</b><small>Chỉ là tín hiệu nhu cầu, chưa có dịch vụ giao hàng</small></span><strong>→</strong></button>
    <div class="feedback" id="joinFeedback" role="status" aria-live="polite"></div>
    <button class="share-button" id="shareCampaign" type="button"><span>↗</span> Rủ thêm bạn cùng tham gia</button>
-   <p class="fine-print">Đây là đăng ký quan tâm, chưa phải đơn hàng. Chưa cần thanh toán hay cung cấp thông tin cá nhân.</p>
+   <p class="fine-print">Đây chỉ là tín hiệu quan tâm. Breakfast Club không nhận đơn, không thu tiền và không giao món.</p>
   </div>
-  <div class="campaign-foot"><span>✳</span><p><b>10 người là điểm bắt đầu.</b> Khi đủ 10 lượt, tụi mình mới gặp quán để hỏi về giá, khung giờ và khả năng giao hàng. Chỉ mở đặt món khi hai bên thống nhất.</p></div>
+  <div class="campaign-foot"><span>✳</span><p><b>10 người là điểm bắt đầu.</b> Khi đủ nhu cầu, Breakfast Club kết nối nhóm với quán. Khách và quán tự trao đổi về món, giá, thời gian và cách nhận. Breakfast Club không đứng ra bán hàng hay thực hiện giao dịch.</p></div>
   <div class="offer-card" id="myPassCard" hidden><div class="kicker">BREAKFAST PASS CỦA BẠN</div><h3>Nhận mã trên thiết bị này</h3><p>Đây là thiết bị đã đăng ký quan tâm. Khi quản trị viên phát pass, bạn có thể tự lấy mã tại đây mà không cần để lại thông tin liên hệ.</p><button class="button primary" type="button" id="checkMyPass">Kiểm tra / nhận Breakfast Pass →</button><p id="myPassResult" role="status"></p></div>
   <div class="offer-card" id="offerCard" hidden>
    <div class="kicker">ĐIỀU KIỆN ĐÃ THỐNG NHẤT VỚI QUÁN</div><h3>Thông tin đợt phở này</h3>
@@ -47,30 +47,51 @@
  </div>
   <div class="poll-card" id="orderTimePoll">
    <div class="poll-top"><span class="kicker">HỎI NHANH CỘNG ĐỒNG</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <h3>7:30 nên là mốc nào?</h3>
-   <p class="poll-intro">Chọn phương án phù hợp nhất với lịch sinh hoạt của bạn. Kết quả giúp Breakfast Club thiết kế cách nhận order.</p>
+   <h3>7:30 sáng có phù hợp làm giờ tổng hợp nhu cầu?</h3>
+   <p class="poll-intro">Đây là mốc đang được đề xuất, chưa phải giờ chốt đơn hay giờ giao. Chọn thời điểm phù hợp để cộng đồng tổng hợp nhu cầu và kết nối với quán.</p>
    <div class="poll-choices">
-    <button type="button" class="poll-choice" data-poll-choice="close_order"><span class="poll-radio"></span><span><b>7:30 đóng nhận order</b><small>Quán chốt số lượng sau 7:30, rồi chuẩn bị và giao theo giờ đã thống nhất.</small></span></button>
-    <button type="button" class="poll-choice" data-poll-choice="delivery_by_730"><span class="poll-radio"></span><span><b>7:30 đồ ăn đã giao tới khách</b><small>Đặt sớm hơn để đồ ăn đến tay trước hoặc đúng 7:30.</small></span></button>
+    <button type="button" class="poll-choice" data-poll-choice="close_order"><span class="poll-radio"></span><span><b>7:30 sáng phù hợp</b><small>Cộng đồng tổng hợp nhu cầu vào khoảng 7:30 để kết nối với quán.</small></span></button>
+    <button type="button" class="poll-choice" data-poll-choice="delivery_by_730"><span class="poll-radio"></span><span><b>Nên tổng hợp sớm hơn</b><small>Cần thêm thời gian để mọi người và quán chủ động chuẩn bị.</small></span></button>
    </div>
    <div class="poll-results" id="pollResults" hidden>
-    <div class="poll-result-row"><span>Đóng order lúc 7:30</span><b id="pollCloseCount">0</b></div><div class="poll-bar"><span id="pollCloseBar"></span></div>
-    <div class="poll-result-row"><span>Giao tới khách lúc 7:30</span><b id="pollDeliveryCount">0</b></div><div class="poll-bar"><span id="pollDeliveryBar"></span></div>
+    <div class="poll-result-row"><span>7:30 sáng phù hợp</span><b id="pollCloseCount">0</b></div><div class="poll-bar"><span id="pollCloseBar"></span></div>
+    <div class="poll-result-row"><span>Nên tổng hợp sớm hơn</span><b id="pollDeliveryCount">0</b></div><div class="poll-bar"><span id="pollDeliveryBar"></span></div>
     <div class="poll-total" id="pollTotal">0 lượt bình chọn</div>
    </div>
    <div class="poll-feedback" id="pollFeedback" role="status" aria-live="polite">Mỗi thiết bị có một phiếu ẩn danh và có thể đổi lựa chọn.</div>
-   <p class="poll-disclaimer">Đây là khảo sát nhu cầu, chưa phải cam kết về giờ giao thực tế. Thời gian phục vụ sẽ được xác nhận với quán.</p>
+   <p class="poll-disclaimer">Đây chỉ là khảo sát cộng đồng. Breakfast Club không nhận đơn hay cam kết giờ phục vụ; mọi điều kiện sẽ do khách và quán tự thống nhất.</p>
   </div>
 </section>
 
-<section class="how" id="how"><div class="section-head"><div class="kicker">ĐƠN GIẢN THÔI</div><h2>Ba bước, không rườm rà.</h2><p>Không app phức tạp. Không thu tiền hộ. Không bắt bạn tạo tài khoản.</p></div>
- <div class="steps"><article><span class="step-no">01</span><div class="step-icon">✋</div><h3>Để lại một tín hiệu</h3><p>Chọn lấy tại quán hoặc muốn giao. Không cần tên, số điện thoại hay email.</p></article><article><span class="step-no">02</span><div class="step-icon">🤝</div><h3>Đủ 10, đi thương lượng</h3><p>Breakfast Club mang số lượng thực tế đến hỏi quán về mức giá và cách phục vụ.</p></article><article><span class="step-no">03</span><div class="step-icon">🎟️</div><h3>Nhận Breakfast Pass</h3><p>Khi quán đồng ý, bạn nhận mã dùng một lần. Thanh toán trực tiếp với quán.</p></article></div>
+<section class="community-menu" id="menu">
+ <div class="section-head"><div class="kicker">MENU CỘNG ĐỒNG · DỰ KIẾN</div><h2>Tuần này mình ăn gì?</h2><p>Danh sách dưới đây là gợi ý luân phiên từ nhu cầu ban đầu, chưa phải menu quán đã xác nhận. Món thực tế tùy quán và do khách với quán tự trao đổi.</p><span id="menuWeekLabel" class="menu-week-label">Lịch món dự kiến</span></div>
+ <div class="weekly-menu-grid" id="weeklyMenu"><p class="empty">Đang tải menu cộng đồng…</p></div>
+ <div class="menu-history-wrap"><div class="kicker">LỊCH SỬ MÓN ĐÃ XÁC NHẬN</div><div class="menu-history" id="menuHistory"><span>Chưa có lịch sử món đã được quán xác nhận.</span></div></div>
+ <div class="community-actions">
+  <div class="poll-card">
+   <div class="poll-top"><span class="kicker">GÓP Ý TỪ THÀNH VIÊN</span><span class="anonymous">◉ Ẩn danh</span></div>
+   <h3>Bạn muốn ăn món gì?</h3><p class="poll-intro">Đề xuất món bạn muốn thấy trong các tuần tới. Không cần tên hay số điện thoại.</p>
+   <form id="dishSuggestionForm" class="dish-suggestion-form"><input id="dishSuggestionName" maxlength="60" placeholder="Ví dụ: hủ tiếu nam vang…" required><button class="button primary" type="submit">Gửi góp ý →</button></form>
+   <div id="dishSuggestionMessage" class="poll-feedback" role="status" aria-live="polite"></div>
+  </div>
+  <div class="poll-card">
+   <div class="poll-top"><span class="kicker">BÌNH CHỌN CỘNG ĐỒNG</span><span class="anonymous">◉ Ẩn danh</span></div>
+   <h3>Chọn món cho ngày mai</h3><p class="poll-intro" id="dishVoteDate">Mỗi thiết bị một phiếu cho ngày tiếp theo. Bạn có thể đổi lựa chọn.</p>
+   <div id="dishVoteOptions" class="dish-vote-options"><p class="empty">Đang tải danh sách món…</p></div>
+   <div id="dishVoteFeedback" class="poll-feedback" role="status" aria-live="polite"></div>
+  </div>
+ </div>
+ <p class="menu-disclaimer">Menu là bảng tập hợp sở thích, không phải lời chào bán hay đơn đặt hàng. Breakfast Club chỉ kết nối người có nhu cầu với quán; hai bên tự thỏa thuận trực tiếp.</p>
 </section>
-<section class="promise" id="promise"><div class="quote-mark">“</div><div class="promise-copy"><div class="kicker">LUẬT CHƠI CỦA CLUB</div><h2>Rõ ràng từ đầu.<br><em>Không có phí ẩn.</em></h2><p>Breakfast Club kết nối nhu cầu ăn sáng theo nhóm. Quán quyết định giá và khả năng phục vụ; bạn quyết định có mua hay không. Không có chuyện thu tiền trước rồi mới đi tìm quán.</p></div><div class="promise-list"><div><span>01</span><b>Không thu tiền trước</b><strong>↗</strong></div><div><span>02</span><b>Không thu thập thông tin cá nhân khi đăng ký</b><strong>↗</strong></div><div><span>03</span><b>Thanh toán trực tiếp tại quán</b><strong>↗</strong></div></div></section>
-</main>
-<footer class="footer"><a class="brand footer-brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><p>Ăn sáng có hội. Bắt đầu từ một tô phở.</p><button id="openOps" type="button">Khu vực vận hành ↗</button><small>© 2026 Breakfast Club · Made for good mornings.</small></footer>
 
-<div class="modal" id="authModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="close" id="closeAuth" type="button" aria-label="Đóng">×</button><div class="kicker">BREAKFAST CLUB / OPS</div><h2 id="authTitle">Khu vực vận hành</h2><p>Đăng nhập bằng tài khoản quản trị hoặc tài khoản nhân viên quán.</p><form id="loginForm"><label>Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="button primary full" type="submit">Đăng nhập →</button></form><div class="form-message" id="loginMessage" role="status"></div><div class="auth-foot">Chỉ tài khoản được cấp quyền mới truy cập dữ liệu vận hành.</div></section></div>
+<section class="how" id="how"><div class="section-head"><div class="kicker">ĐƠN GIẢN THÔI</div><h2>Ba bước, không rườm rà.</h2><p>Không app phức tạp. Không thu tiền hộ. Không bắt bạn tạo tài khoản.</p></div>
+ <div class="steps"><article><span class="step-no">01</span><div class="step-icon">✋</div><h3>Để lại một tín hiệu</h3><p>Chọn lấy tại quán hoặc muốn giao. Không cần tên, số điện thoại hay email.</p></article><article><span class="step-no">02</span><div class="step-icon">🤝</div><h3>Đủ 10, đi thương lượng</h3><p>Breakfast Club mang số lượng thực tế đến hỏi quán về mức giá và cách phục vụ.</p></article><article><span class="step-no">03</span><div class="step-icon">🤝</div><h3>Tự trao đổi với quán</h3><p>Khi đủ nhu cầu, Breakfast Club kết nối hai bên. Khách và quán tự thống nhất mọi điều kiện.</p></article></div>
+</section>
+<section class="promise" id="promise"><div class="quote-mark">“</div><div class="promise-copy"><div class="kicker">LUẬT CHƠI CỦA CLUB</div><h2>Rõ ràng từ đầu.<br><em>Không có phí ẩn.</em></h2><p>Breakfast Club chỉ kết nối những người có cùng nhu cầu với quán phù hợp. Không bán hàng, không thu tiền, không nhận đơn và không tổ chức giao đồ ăn. Người mua và quán tự quyết định có giao dịch hay không.</p></div><div class="promise-list"><div><span>01</span><b>Không thu tiền trước</b><strong>↗</strong></div><div><span>02</span><b>Không thu thập thông tin cá nhân khi đăng ký</b><strong>↗</strong></div><div><span>03</span><b>Thanh toán trực tiếp tại quán</b><strong>↗</strong></div></div></section>
+</main>
+<footer class="footer"><a class="brand footer-brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><p>Kết nối nhu cầu ăn sáng. Bắt đầu từ một tô phở.</p><button id="openOps" type="button">Khu vực vận hành ↗</button><small>© 2026 Breakfast Club · Made for good mornings.</small></footer>
+
+<div class="modal" id="authModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="close" id="closeAuth" type="button" aria-label="Đóng">×</button><div class="kicker">BREAKFAST CLUB / OPS</div><h2 id="authTitle">Khu vực vận hành</h2><p>Đăng nhập vào khu vực quản trị Breakfast Club.</p><form id="loginForm"><label>Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="button primary full" type="submit">Đăng nhập →</button></form><div class="form-message" id="loginMessage" role="status"></div><div class="auth-foot">Chỉ tài khoản được cấp quyền mới truy cập dữ liệu vận hành.</div></section></div>
 
 <section class="ops" id="opsShell" hidden><div class="ops-bar"><a class="brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><div><span class="role-chip" id="roleLabel">OPS</span><button id="logoutButton">Đăng xuất ↗</button></div></div><div class="ops-content">
  <div class="ops-title"><div><div class="kicker">CONTROL ROOM / BREAKFAST 001</div><h1>Chào buổi sáng.</h1><p id="opsSubtitle">Theo dõi nhu cầu và trạng thái chiến dịch.</p></div><span>PHỞ · CAMPAIGN 001</span></div>
@@ -86,7 +107,8 @@
    <button class="button primary full" type="submit">Lưu và công bố thông tin →</button><div id="offerMessage" class="form-message" role="status"></div>
   </form>
  </div>
- <div class="ops-grid"><div class="panel admin-only"><div class="panel-head"><div><div class="kicker">ONE-TIME PASS</div><h2>Phát Breakfast Pass</h2></div><span>🎟️</span></div><p>Chỉ phát sau khi quán đã đồng ý. Mỗi mã dùng được đúng một lần.</p><label for="passVisitor">Chọn lượt đăng ký cần phát pass</label><select id="passVisitor"></select><button id="issuePass" class="button primary full">Tạo mã pass →</button><div id="newPass" class="new-pass" hidden></div></div>
+ <div class="panel admin-only weekly-menu-admin"><div class="panel-head"><div><div class="kicker">COMMUNITY MENU</div><h2>Quản lý menu tuần</h2></div><span>🍜</span></div><p>Chỉ đánh dấu “quán xác nhận có món”, “hết món” hoặc “chỉ bán cuối tuần” sau khi đã kiểm tra với quán.</p><div id="adminWeeklyMenu"></div><div id="adminMenuMessage" class="form-message" role="status"></div></div>
+ <div class="ops-grid" hidden><div class="panel admin-only"><div class="panel-head"><div><div class="kicker">ONE-TIME PASS</div><h2>Phát Breakfast Pass</h2></div><span>🎟️</span></div><p>Chỉ phát sau khi quán đã đồng ý. Mỗi mã dùng được đúng một lần.</p><label for="passVisitor">Chọn lượt đăng ký cần phát pass</label><select id="passVisitor"></select><button id="issuePass" class="button primary full">Tạo mã pass →</button><div id="newPass" class="new-pass" hidden></div></div>
  <div class="panel admin-only"><div class="panel-head"><div><div class="kicker">PASS REGISTER</div><h2>Mã đã phát gần đây</h2></div><button id="refreshPasses">Làm mới ↻</button></div><div id="passList"><p class="empty">Chưa có mã nào được phát.</p></div></div></div>
  <div class="panel restaurant-panel" id="restaurantPanel" hidden><div class="panel-head"><div><div class="kicker">RESTAURANT DESK</div><h2>Kiểm tra Breakfast Pass</h2></div><span>✓</span></div><p>Nhập mã khách đưa. Mã hợp lệ sẽ được đánh dấu đã sử dụng ngay, không thể dùng lần thứ hai.</p><form id="redeemForm" class="redeem"><input id="redeemCode" autocomplete="off" placeholder="VD: BC-A1B2C3D4" required><button class="button primary" type="submit">Kiểm tra mã →</button></form><div id="redeemResult" class="redeem-result" role="status"></div></div>
  <div class="ops-note">ⓘ <span>Đăng ký quan tâm chỉ lưu lựa chọn nhận hàng và một mã ngẫu nhiên để chống đăng ký trùng trên cùng thiết bị. Không lưu tên, số điện thoại, email hay địa chỉ khách hàng.</span></div><button id="backHome" class="back-home">← Trở về trang chủ</button>
