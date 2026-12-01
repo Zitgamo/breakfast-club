@@ -45,3 +45,43 @@
 .poll-feedback{font-size:9px;color:var(--green);font-weight:700;margin-top:12px;min-height:14px}
 .poll-disclaimer{font-size:8px;color:#929c92;line-height:1.5;margin:7px 0 0}
 @media(max-width:650px){.poll-card{margin:10px 14px 0;padding:22px 18px}.poll-card h3{font-size:20px}.poll-choices{grid-template-columns:1fr}.poll-choice{padding:13px}}
+
+
+/* v3: community-led weekly menu and anonymous dish feedback */
+.community-menu{max-width:1160px;margin:0 auto;padding:26px 30px 70px}
+.community-menu .section-head{max-width:690px;margin:0 auto 24px;text-align:center}
+.community-menu .section-head h2{font:800 clamp(27px,3.4vw,38px)/1.15 var(--display);letter-spacing:-.05em;margin:12px 0}
+.community-menu .section-head p{font-size:11px;line-height:1.7;color:#78847b;margin:0 auto 12px}
+.menu-week-label{font-size:9px;color:#849181;font-weight:700}
+.weekly-menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.menu-day{background:#fffefa;border:1px solid #e9e6dc;border-radius:8px;padding:16px;min-height:125px;display:flex;flex-direction:column;gap:8px}
+.menu-day-date{font-size:9px;color:#869286;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.menu-day strong{font:800 15px var(--display);letter-spacing:-.025em}
+.menu-day small{font-size:8px;color:#8a958b;line-height:1.45}
+.menu-status{align-self:flex-start;font-size:8px;font-weight:800;padding:5px 7px;border-radius:20px;background:#f2f0e8;color:#8a7958}
+.menu-status.available{background:#eaf3e5;color:#527449}
+.menu-status.sold_out{background:#f8e9e4;color:#a65f49}
+.menu-status.weekend_only{background:#edf0f8;color:#5f6d9a}
+.menu-status.community_choice{background:#f3f0e8;color:#8a7958}
+.menu-history-wrap{margin:18px 0 22px;padding:14px 17px;border:1px solid #e8e6dc;border-radius:8px;background:#f5f3eb}
+.menu-history{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.menu-history span{font-size:9px;color:#718074;background:#fffefa;border:1px solid #e5e7df;border-radius:20px;padding:7px 10px}
+.community-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dish-suggestion-form{display:flex;gap:8px;margin-top:12px}
+.dish-suggestion-form input{min-width:0;flex:1;border:1px solid #dfe4d9;border-radius:6px;padding:12px;background:#fff;color:var(--ink);font:10px var(--sans)}
+.dish-suggestion-form input:focus{outline:none;border-color:#76956b}
+.dish-suggestion-form button{white-space:nowrap}
+.dish-vote-options{display:grid;gap:7px;margin-top:14px}
+.dish-vote-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:11px 12px;border:1px solid #e2e5d9;background:#fff;border-radius:7px;color:var(--ink)}
+.dish-vote-option:hover,.dish-vote-option.selected{border-color:#8eaa7e;background:#f5f8ef}
+.dish-vote-option b{display:block;font-size:10px}
+.dish-vote-option small{display:block;font-size:8px;color:#89958a;margin-top:4px}
+.dish-vote-option>strong{font-size:9px;color:var(--green);white-space:nowrap}
+.menu-disclaimer{font-size:9px;line-height:1.6;color:#8b968d;text-align:center;max-width:800px;margin:16px auto 0}
+.weekly-menu-admin{margin-top:14px}
+.admin-menu-row{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #edf0e8}
+.admin-menu-row strong{font-size:9px}
+.admin-menu-row select{min-width:0;border:1px solid #dfe4d9;border-radius:5px;padding:8px;background:#fff;font:9px var(--sans)}
+.admin-menu-save{border:1px solid #dfe4d9;border-radius:5px;background:#f7f8f3;padding:8px 11px;color:var(--green);font-size:9px;font-weight:800}
+@media(max-width:900px){.weekly-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.community-menu{padding:20px 14px 55px}.weekly-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu-day{padding:13px;min-height:118px}.community-actions{grid-template-columns:1fr;gap:10px}.dish-suggestion-form{flex-direction:column}.dish-suggestion-form button{width:100%}.admin-menu-row{grid-template-columns:1fr 1fr;gap:7px}.admin-menu-row strong{grid-column:1/-1}.admin-menu-save{grid-column:1/-1}}
