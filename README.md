@@ -70,3 +70,7 @@ If Supabase URL/key are absent, the page uses local browser-only preview data. P
 - New project: run `supabase/schema.sql` once.
 - Existing project already on v1–v3: run `supabase/upgrade-v4.sql` once.
 - v4 adds rate-limit event storage, configurable `interest_target`, and visitor-token pass claiming. It does not drop tables or delete existing data.
+
+## v5 operations/test markers
+
+After v4, apply `supabase/migrations/20261201140542_ops_test_markers.sql`. It adds an `is_test` flag to signup and poll rows, excludes flagged test rows from public aggregates and pass-issuance choices, and pins SECURITY DEFINER function search paths. It is additive and does not delete or rewrite existing customer rows. Test records remain in the database with `is_test=true`.
