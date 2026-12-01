@@ -1,0 +1,37 @@
+name: Encrypted Supabase database backup
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_backup:
+        description: "Confirm that a backup should run"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: inputs.confirm_backup == true && secrets.SUPABASE_DB_URL != '' && secrets.BACKUP_ENCRYPTION_PASSPHRASE != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg
+      - name: Dump and encrypt database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl --format=custom --file=breakfast-club.dump
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_ENCRYPTION_PASSPHRASE" --output breakfast-club.dump.gpg breakfast-club.dump
+          rm -f breakfast-club.dump
+      - name: Store encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: breakfast-club.dump.gpg
+          retention-days: 7
+          if-no-files-found: error
