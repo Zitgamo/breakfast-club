@@ -114,7 +114,7 @@ function renderDealCard(deal){
       : isClosed
         ? '<button class="deal-action deal-action-disabled" type="button" disabled>Chưa nhận thêm</button>'
         : '<button class="deal-action" type="button" data-join-deal="'+esc(deal.id)+'">Tôi quan tâm <span>→</span></button>';
-  return '<article class="deal-card '+(deal.origin==="merchant"?"merchant-card":"community-card")+'">'
+  return '<article class="deal-card '+(deal.origin==="merchant"?"merchant-card":"community-card")+'" id="deal-'+esc(deal.id)+'">'
     +'<div class="deal-card-head"><span class="origin-badge '+(deal.origin==="merchant"?"merchant-badge":"community-badge")+'">'+origin+'</span><span class="status-badge status-'+esc(deal.status)+'"><i></i>'+esc(status)+'</span></div>'
     +'<div class="deal-category">'+esc(deal.category)+' <span>·</span> '+esc(deal.area_label)+'</div>'
     +'<h3>'+esc(deal.title)+'</h3>'
@@ -123,7 +123,7 @@ function renderDealCard(deal){
     +'<div class="deal-owner-line"><span class="owner-avatar">'+(deal.origin==="merchant"?"Q":"Ý")+'</span><span>'+subtitle+'</span></div>'
     +'<div class="deal-channel-row">'+channelHint+'</div>'
     +'<div class="deal-progress"><div class="progress-caption"><span>'+count.toLocaleString("vi-VN")+' lượt quan tâm</span><b>'+progress+'%</b></div><div class="progress-track"><span style="width:'+progress+'%"></span></div><small>'+Math.max(target-count,0).toLocaleString("vi-VN")+' người nữa để đạt mục tiêu tham khảo</small></div>'
-    +'<div class="deal-card-foot"><span class="deal-date">Đăng '+dateLabel(deal.created_at)+'</span>'+joinButton+'</div>'
+    +'<div class="deal-card-foot"><span class="deal-date">Đăng '+dateLabel(deal.created_at)+'</span><div class="deal-card-actions">'+(deal.origin==="merchant"&&!isClosed?'<button class="deal-share" type="button" data-share-deal="'+esc(deal.id)+'" data-share-title="'+esc(deal.title)+'">Chia sẻ để kéo khách ↗</button>':'')+joinButton+'</div></div>'
     +(deal.origin==="merchant" ? '<p class="merchant-disclaimer">Thông tin do người đăng cung cấp · Tự xác minh với quán trước khi giao dịch</p>' : '')
     +'</article>';
 }
@@ -132,6 +132,11 @@ function renderBoard(data){
   renderStats(data?.total ?? board.length,data?.active ?? board.filter(d=>["gathering","negotiating"].includes(d.status)).length);
   $("#resultsCount").textContent=(data?.total ?? board.length)+" deal phù hợp";
   $("#dealGrid").innerHTML=board.map(renderDealCard).join("");
+  const sharedDealId=new URLSearchParams(window.location.search).get("deal");
+  if(sharedDealId){
+    const sharedCard=document.getElementById("deal-"+sharedDealId);
+    if(sharedCard) requestAnimationFrame(()=>sharedCard.scrollIntoView({behavior:"smooth",block:"center"}));
+  }
   $("#emptyState").hidden=board.length>0;
   $("#dealGrid").hidden=board.length===0;
   $("#loadError").hidden=true;
@@ -207,10 +212,14 @@ function setCreateType(origin){
   $("#merchantFields").hidden=!merchant;
   $("#merchantName").required=merchant;
   $("#offerPrice").required=merchant;
-  $("#createTitle").textContent=merchant ? "Đưa deal từ quán lên" : "Khởi xướng một deal";
+  $("#createTitle").textContent=merchant ? "Chủ quán: đăng deal bán thêm" : "Đăng ý tưởng mua chung";
+  $("#createIntro").textContent=merchant
+    ? "Nhập món/hàng, giá ưu đãi, số lượng và khu vực."
+    : "Đưa nhu cầu lên để tìm người cùng mua và cùng phát triển deal.";
+  $("#submitDeal").innerHTML=merchant ? 'Đăng deal từ quán <span>→</span>' : 'Đăng ý tưởng <span>→</span>';
   $("#dealDescription").placeholder=merchant
-    ? "Món/sản phẩm nào cần bán? Điều kiện ưu đãi và thời hạn ra sao?"
-    : "Bạn muốn có deal này vì sao? Có điều kiện nào muốn thương lượng?";
+    ? "Món/hàng nào cần bán? Ghi điều kiện ưu đãi nếu có."
+    : "Bạn muốn mua món/sản phẩm gì? Điều kiện mong muốn?";
 }
 function openCreate(origin="community"){
   lastFocused=document.activeElement;
@@ -290,6 +299,43 @@ async function joinDeal(id,button){
     button.innerHTML=original;
   }
 }
+async function shareDeal(id,title,button){
+  const url=new URL(window.location.href);
+  url.searchParams.set("deal",id);
+  url.hash="";
+  const shareUrl=url.toString();
+  const label=button.textContent;
+  button.disabled=true;
+  try{
+    if(navigator.share){
+      await navigator.share({title:"Breakfast Club · "+(title||"Deal"),text:"Deal này đang cần người quan tâm. Xem tại:",url:shareUrl});
+      showToast("Đã mở chia sẻ deal.");
+    }else{
+      let copied=false;
+      if(navigator.clipboard?.writeText){
+        await navigator.clipboard.writeText(shareUrl);
+        copied=true;
+      }else{
+        const field=document.createElement("textarea");
+        field.value=shareUrl;
+        field.style.position="fixed";
+        field.style.opacity="0";
+        document.body.appendChild(field);
+        field.select();
+        copied=document.execCommand("copy");
+        field.remove();
+      }
+      if(!copied) throw new Error("Không sao chép được link. Hãy thử lại trên trình duyệt HTTPS.");
+      showToast("Đã sao chép link. Gửi cho cộng đồng để kéo khách.");
+    }
+  }catch(error){
+    if(error?.name!=="AbortError")showToast(error?.message||"Chưa chia sẻ được link.",true);
+  }finally{
+    button.disabled=false;
+    button.textContent=label;
+  }
+}
+
 async function saveStatus(id,token,button){
   const status=$('[data-owner-status="'+CSS.escape(id)+'"]').value;
   button.disabled=true;button.textContent="Đang lưu…";
@@ -315,6 +361,11 @@ async function saveDiscussionUrl(id,token,button){
   finally{button.disabled=false;button.textContent=original;}
 }
 $("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate(button.dataset.createOrigin||"community")));
+$("[data-show-origin]").forEach(button=>button.addEventListener("click",event=>{
+  event.preventDefault();
+  setOrigin(button.dataset.showOrigin||"merchant");
+  $("#explore").scrollIntoView({behavior:"smooth",block:"start"});
+}));
 $("#closeCreate").addEventListener("click",closeCreate);
 $("#cancelCreate").addEventListener("click",closeCreate);
 $("#createModal").addEventListener("click",event=>{if(event.target===$("#createModal"))closeCreate()});
@@ -337,6 +388,11 @@ $("#dealSearch").addEventListener("input",()=>{
   },280);
 });
 $("#dealGrid").addEventListener("click",event=>{
+  const shareButton=event.target.closest("[data-share-deal]");
+  if(shareButton){
+    shareDeal(shareButton.dataset.shareDeal,shareButton.dataset.shareTitle||"",shareButton);
+    return;
+  }
   const button=event.target.closest("[data-join-deal]");
   if(button)joinDeal(button.dataset.joinDeal,button);
 });
