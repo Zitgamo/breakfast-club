@@ -1,116 +1,182 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f4ec">
-<meta name="description" content="Breakfast Club kết nối nhu cầu ăn sáng theo nhóm với quán địa phương. Không nhận đơn, không thu tiền, không giao đồ ăn.">
-<meta property="og:type" content="website"><meta property="og:title" content="Breakfast Club — Bữa sáng ngon hơn khi đi cùng nhau"><meta property="og:description" content="Góp một tín hiệu quan tâm. Đủ 10 người, tụi mình mang nhu cầu đến thương lượng với quán."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Breakfast Club — Phở buổi sáng"><meta name="twitter:description" content="Không thu tiền trước. Không cần để lại số điện thoại.">
-<title>Breakfast Club — Bữa sáng ngon hơn khi đi cùng nhau</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201-3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script><script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script><script src="config.js?v=20261201-3"></script><script src="app.js?v=20261201-3" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f3">
+<meta name="description" content="Breakfast Club — nền tảng để mọi người khởi xướng deal, tập hợp nhu cầu và kết nối trực tiếp với nhà cung cấp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Breakfast Club — Ai cũng có thể tạo deal">
+<meta property="og:description" content="Bạn có nhu cầu? Khởi xướng deal. Bạn có hàng cần bán? Đưa deal lên. Cộng đồng cùng kết nối.">
+<meta name="twitter:card" content="summary">
+<title>Breakfast Club — Nền tảng tạo deal cộng đồng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261201-4">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}</script>
+<script src="config.js?v=20261201-4"></script>
+<script src="app.js?v=20261201-4" defer></script>
 </head>
 <body>
-<div class="preview-strip" id="previewStrip" hidden><span class="dot"></span>BẢN XEM TRƯỚC · Chưa kết nối dữ liệu thật — đăng ký hiện chỉ lưu trên thiết bị này</div>
-<header class="header"><a class="brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><nav><a href="#how">Cách hoạt động</a><a href="#menu">Menu & bình chọn</a><a href="#promise">Cam kết</a><a class="nav-cta" href="#join">Tham gia ↗</a></nav><a class="mobile-cta" href="#join">Tham gia</a></header>
+<div class="preview-banner" id="previewBanner" hidden>ĐANG Ở CHẾ ĐỘ XEM TRƯỚC · Dữ liệu chỉ lưu trên thiết bị này</div>
+<header class="site-header">
+ <a class="brand" href="#" aria-label="Breakfast Club trang chủ"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
+ <nav class="desktop-nav" aria-label="Điều hướng chính">
+  <a href="#explore">Khám phá deal</a><a href="#how">Cách chơi</a><a href="#myDeals">Deal của tôi</a>
+ </nav>
+ <button class="button button-dark header-cta" data-open-create>Tạo deal <span>↗</span></button>
+</header>
+
 <main>
 <section class="hero">
  <div class="hero-copy">
-  <div class="eyebrow"><i></i>BỮA SÁNG · CÙNG NHAU · GIÁ TỐT HƠN</div>
-  <h1>Bữa sáng ngon hơn<br>khi <em>đi cùng nhau.</em></h1>
-  <p class="lede">Tụi mình đang gom những người thích ăn phở buổi sáng. Đủ 10 người quan tâm, Breakfast Club sẽ mang nhu cầu đến thương lượng trực tiếp với quán.</p>
-  <div class="hero-actions"><a class="button primary" href="#join">Tôi muốn tham gia <b>→</b></a><a class="plain-link" href="#how">Xem cách hoạt động ↓</a></div>
-  <div class="trust"><span>✓</span> Không thu tiền trước · Không cần để lại số điện thoại</div>
+  <div class="eyebrow"><span class="eyebrow-dot"></span> COMMUNITY-POWERED DEALS</div>
+  <h1>Ý tưởng của bạn.<br><em>Deal của cộng đồng.</em></h1>
+  <p class="hero-lede">Muốn mua giá tốt? Tạo deal và tìm người cùng nhu cầu. Quán có hàng cần bán? Đưa ưu đãi lên để cộng đồng tìm đến.</p>
+  <div class="hero-actions">
+   <button class="button button-dark" data-open-create data-create-origin="community">Tôi muốn khởi xướng deal <span>→</span></button>
+   <a class="button button-light" href="#explore">Khám phá deal đang mở</a>
+  </div>
+  <div class="hero-promise"><span>✓</span> Không ôm hàng · Không thu tiền · Không giao hàng</div>
  </div>
- <div class="food-art" aria-label="Minh họa tô phở nóng"><div class="sun"></div><div class="sticker top">PHỞ CLUB<small>01 / OPEN CALL</small></div><div class="steam s1"></div><div class="steam s2"></div><div class="bowl-shadow"></div><div class="bowl"><div class="soup"><i class="noodle n1"></i><i class="noodle n2"></i><i class="noodle n3"></i><i class="herb h1"></i><i class="herb h2"></i><i class="herb h3"></i><i class="meat m1"></i><i class="meat m2"></i><i class="chili"></i></div><div class="rim"></div></div><div class="sticker bottom">ĂN NGON<small>CHIA VUI</small></div><div class="art-caption">MÓN MỞ MÀN<strong>PHỞ</strong></div></div>
+ <div class="hero-visual">
+  <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="visual-topline"><span>DEAL ENGINE</span><span>01 — 03</span></div>
+  <div class="visual-node node-idea"><span class="node-icon">✳</span><div><small>01 / Ý TƯỞNG</small><strong>Có người muốn mua</strong></div></div>
+  <div class="visual-connector"><span></span><span></span><span></span></div>
+  <div class="visual-node node-community"><span class="node-icon">◎</span><div><small>02 / CỘNG ĐỒNG</small><strong>Tìm thêm người cùng nhu cầu</strong></div></div>
+  <div class="visual-connector"><span></span><span></span><span></span></div>
+  <div class="visual-node node-deal"><span class="node-icon">↗</span><div><small>03 / NGƯỜI KHỞI XƯỚNG</small><strong>Kết nối và thương lượng</strong></div></div>
+  <div class="visual-stamp">IDEA<br>TO DEAL</div>
+  <div class="visual-caption">Người nghĩ ra deal<br>là người phát triển deal.</div>
+ </div>
 </section>
 
-<section class="campaign" id="join">
- <div class="campaign-card">
-  <div class="campaign-main"><div class="kicker">CHIẾN DỊCH ĐẦU TIÊN <span>01 / 01</span></div>
-   <div class="title-row"><div><h2>Phở buổi sáng</h2><p>Gom nhu cầu trước, thương lượng sau.</p></div><span class="stage-tag"><i></i><b id="stageLabel">ĐANG GOM QUAN TÂM</b></span></div>
-   <div class="meter-label"><span>Tín hiệu quan tâm</span><strong><span id="totalCount">0</span><small> / <span id="targetCount">10</span> người</small></strong></div><div class="meter"><span id="progressValue"></span></div><p class="meter-note" id="progressMessage">Còn 10 lượt quan tâm nữa để đủ mốc bắt đầu thương lượng với quán.</p>
-  </div>
-  <div class="join-box"><div class="join-heading"><span class="kicker">NHU CẦU NHẬN MÓN</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <button class="choice" data-fulfillment="pickup"><span class="choice-icon">↗</span><span><b>Tôi có thể tự đến quán</b><small>Nếu có món phù hợp, tôi sẽ tự trao đổi với quán</small></span><strong>→</strong></button>
-   <button class="choice" data-fulfillment="delivery"><span class="choice-icon delivery">⌁</span><span><b>Tôi quan tâm nếu quán có giao</b><small>Chỉ là tín hiệu nhu cầu, chưa có dịch vụ giao hàng</small></span><strong>→</strong></button>
-   <div class="feedback" id="joinFeedback" role="status" aria-live="polite"></div>
-   <button class="share-button" id="shareCampaign" type="button"><span>↗</span> Rủ thêm bạn cùng tham gia</button>
-   <p class="fine-print">Đây chỉ là tín hiệu quan tâm. Breakfast Club không nhận đơn, không thu tiền và không giao món.</p>
-  </div>
-  <div class="campaign-foot"><span>✳</span><p><b>10 người là điểm bắt đầu.</b> Khi đủ nhu cầu, Breakfast Club kết nối nhóm với quán. Khách và quán tự trao đổi về món, giá, thời gian và cách nhận. Breakfast Club không đứng ra bán hàng hay thực hiện giao dịch.</p></div>
-  <div class="offer-card" id="myPassCard" hidden><div class="kicker">BREAKFAST PASS CỦA BẠN</div><h3>Nhận mã trên thiết bị này</h3><p>Đây là thiết bị đã đăng ký quan tâm. Khi quản trị viên phát pass, bạn có thể tự lấy mã tại đây mà không cần để lại thông tin liên hệ.</p><button class="button primary" type="button" id="checkMyPass">Kiểm tra / nhận Breakfast Pass →</button><p id="myPassResult" role="status"></p></div>
-  <div class="offer-card" id="offerCard" hidden>
-   <div class="kicker">ĐIỀU KIỆN ĐÃ THỐNG NHẤT VỚI QUÁN</div><h3>Thông tin đợt phở này</h3>
-   <div class="offer-grid"><div><small>GIÁ ĐÃ CHỐT</small><b id="publicOfferPrice">—</b></div><div><small>THỜI GIAN LẤY</small><b id="publicOfferPickup">—</b></div><div><small>GIAO HÀNG</small><b id="publicOfferDelivery">—</b></div></div>
-   <p id="publicOfferNote"></p>
-  </div>
- </div>
-  <div class="poll-card" id="orderTimePoll">
-   <div class="poll-top"><span class="kicker">HỎI NHANH CỘNG ĐỒNG</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <h3>7:30 sáng có phù hợp làm giờ tổng hợp nhu cầu?</h3>
-   <p class="poll-intro">Đây là mốc đang được đề xuất, chưa phải giờ chốt đơn hay giờ giao. Chọn thời điểm phù hợp để cộng đồng tổng hợp nhu cầu và kết nối với quán.</p>
-   <div class="poll-choices">
-    <button type="button" class="poll-choice" data-poll-choice="close_order"><span class="poll-radio"></span><span><b>7:30 sáng phù hợp</b><small>Cộng đồng tổng hợp nhu cầu vào khoảng 7:30 để kết nối với quán.</small></span></button>
-    <button type="button" class="poll-choice" data-poll-choice="delivery_by_730"><span class="poll-radio"></span><span><b>Nên tổng hợp sớm hơn</b><small>Cần thêm thời gian để mọi người và quán chủ động chuẩn bị.</small></span></button>
-   </div>
-   <div class="poll-results" id="pollResults" hidden>
-    <div class="poll-result-row"><span>7:30 sáng phù hợp</span><b id="pollCloseCount">0</b></div><div class="poll-bar"><span id="pollCloseBar"></span></div>
-    <div class="poll-result-row"><span>Nên tổng hợp sớm hơn</span><b id="pollDeliveryCount">0</b></div><div class="poll-bar"><span id="pollDeliveryBar"></span></div>
-    <div class="poll-total" id="pollTotal">0 lượt bình chọn</div>
-   </div>
-   <div class="poll-feedback" id="pollFeedback" role="status" aria-live="polite">Mỗi thiết bị có một phiếu ẩn danh và có thể đổi lựa chọn.</div>
-   <p class="poll-disclaimer">Đây chỉ là khảo sát cộng đồng. Breakfast Club không nhận đơn hay cam kết giờ phục vụ; mọi điều kiện sẽ do khách và quán tự thống nhất.</p>
-  </div>
+<section class="market-strip" aria-label="Số liệu nền tảng">
+ <div><strong id="statDeals">—</strong><span>deal đang hiển thị</span></div>
+ <div><strong id="statActive">—</strong><span>deal đang tìm người</span></div>
+ <div><strong>2 chiều</strong><span>nhu cầu ↔ nguồn cung</span></div>
+ <div class="market-strip-note">Bắt đầu từ khu vực nhỏ.<br>Phát triển bằng người thật, nhu cầu thật.</div>
 </section>
 
-<section class="community-menu" id="menu">
- <div class="section-head"><div class="kicker">MENU CỘNG ĐỒNG · DỰ KIẾN</div><h2>Tuần này mình ăn gì?</h2><p>Danh sách dưới đây là gợi ý luân phiên từ nhu cầu ban đầu, chưa phải menu quán đã xác nhận. Món thực tế tùy quán và do khách với quán tự trao đổi.</p><span id="menuWeekLabel" class="menu-week-label">Lịch món dự kiến</span></div>
- <div class="weekly-menu-grid" id="weeklyMenu"><p class="empty">Đang tải menu cộng đồng…</p></div>
- <div class="menu-history-wrap"><div class="kicker">LỊCH SỬ MÓN ĐÃ XÁC NHẬN</div><div class="menu-history" id="menuHistory"><span>Chưa có lịch sử món đã được quán xác nhận.</span></div></div>
- <div class="community-actions">
-  <div class="poll-card">
-   <div class="poll-top"><span class="kicker">GÓP Ý TỪ THÀNH VIÊN</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <h3>Bạn muốn ăn món gì?</h3><p class="poll-intro">Đề xuất món bạn muốn thấy trong các tuần tới. Không cần tên hay số điện thoại.</p>
-   <form id="dishSuggestionForm" class="dish-suggestion-form"><input id="dishSuggestionName" maxlength="60" placeholder="Ví dụ: hủ tiếu nam vang…" required><button class="button primary" type="submit">Gửi góp ý →</button></form>
-   <div id="dishSuggestionMessage" class="poll-feedback" role="status" aria-live="polite"></div>
-  </div>
-  <div class="poll-card">
-   <div class="poll-top"><span class="kicker">BÌNH CHỌN CỘNG ĐỒNG</span><span class="anonymous">◉ Ẩn danh</span></div>
-   <h3>Chọn món cho ngày mai</h3><p class="poll-intro" id="dishVoteDate">Mỗi thiết bị một phiếu cho ngày tiếp theo. Bạn có thể đổi lựa chọn.</p>
-   <div id="dishVoteOptions" class="dish-vote-options"><p class="empty">Đang tải danh sách món…</p></div>
-   <div id="dishVoteFeedback" class="poll-feedback" role="status" aria-live="polite"></div>
+<section class="explore-section" id="explore">
+ <div class="section-heading">
+  <div><div class="eyebrow">DEAL BOARD / BẢNG CƠ HỘI</div><h2>Deal nào đang cần bạn?</h2><p>Tìm một nhu cầu bạn cũng có, hoặc chọn deal từ quán để giúp họ bán tốt hơn.</p></div>
+  <button class="button button-outline" data-open-create>＋ Đăng deal mới</button>
+ </div>
+ <div class="discovery-tools">
+  <label class="search-box"><span>⌕</span><input id="dealSearch" type="search" placeholder="Tìm món, sản phẩm, quán hoặc khu vực…" autocomplete="off"><kbd>⌘ K</kbd></label>
+  <div class="origin-tabs" role="tablist" aria-label="Lọc theo nguồn deal">
+   <button class="origin-tab active" data-origin="all" role="tab" aria-selected="true">Tất cả deal</button>
+   <button class="origin-tab" data-origin="community" role="tab" aria-selected="false">Ý tưởng cộng đồng</button>
+   <button class="origin-tab" data-origin="merchant" role="tab" aria-selected="false">Deal từ quán</button>
   </div>
  </div>
- <p class="menu-disclaimer">Menu là bảng tập hợp sở thích, không phải lời chào bán hay đơn đặt hàng. Breakfast Club chỉ kết nối người có nhu cầu với quán; hai bên tự thỏa thuận trực tiếp.</p>
+ <div class="category-row" aria-label="Danh mục deal">
+  <button class="category-chip active" data-category="all">Tất cả</button>
+  <button class="category-chip" data-category="Ăn uống">🍜 Ăn uống</button>
+  <button class="category-chip" data-category="Cà phê">☕ Cà phê</button>
+  <button class="category-chip" data-category="Thực phẩm">🥬 Thực phẩm</button>
+  <button class="category-chip" data-category="Hàng hóa">📦 Hàng hóa</button>
+  <button class="category-chip" data-category="Dịch vụ">🛠️ Dịch vụ</button>
+  <button class="category-chip" data-category="Khác">＋ Khác</button>
+ </div>
+ <div class="results-meta"><span id="resultsCount">Đang tải deal…</span><span class="sort-label">Mới đăng trước <span>⌄</span></span></div>
+ <div class="deal-grid" id="dealGrid" aria-live="polite">
+  <div class="loading-card"><span class="loading-dot"></span>Đang tìm deal phù hợp…</div>
+ </div>
+ <div class="empty-state" id="emptyState" hidden>
+  <div class="empty-illustration">✳</div><h3>Chưa có deal nào ở đây.</h3><p>Đây là cơ hội để mày khởi xướng deal đầu tiên và trở thành người phát triển nó.</p><button class="button button-dark" data-open-create>Tạo deal đầu tiên <span>→</span></button>
+ </div>
+ <div class="load-error" id="loadError" hidden></div>
 </section>
 
-<section class="how" id="how"><div class="section-head"><div class="kicker">ĐƠN GIẢN THÔI</div><h2>Ba bước, không rườm rà.</h2><p>Không app phức tạp. Không thu tiền hộ. Không bắt bạn tạo tài khoản.</p></div>
- <div class="steps"><article><span class="step-no">01</span><div class="step-icon">✋</div><h3>Để lại một tín hiệu</h3><p>Cho biết cách nhận món bạn có thể chấp nhận. Không cần tên, số điện thoại hay email.</p></article><article><span class="step-no">02</span><div class="step-icon">🤝</div><h3>Đủ 10, đi thương lượng</h3><p>Breakfast Club kết nối nhóm có cùng nhu cầu với quán để hai bên trao đổi trực tiếp.</p></article><article><span class="step-no">03</span><div class="step-icon">🤝</div><h3>Tự trao đổi với quán</h3><p>Khi đủ nhu cầu, Breakfast Club kết nối hai bên. Khách và quán tự thống nhất mọi điều kiện.</p></article></div>
+<section class="my-deals-section" id="myDeals">
+ <div class="section-heading compact-heading"><div><div class="eyebrow">YOUR DEALS / WORKSPACE</div><h2>Deal mày đang phụ trách</h2><p>Những deal được tạo trên trình duyệt này. Chỉ người khởi xướng có mã quản lý mới đổi được trạng thái.</p></div></div>
+ <div id="myDealsGrid" class="my-deals-grid"><div class="my-deals-empty">Chưa có deal nào do mày khởi xướng trên thiết bị này.</div></div>
 </section>
-<section class="promise" id="promise"><div class="quote-mark">“</div><div class="promise-copy"><div class="kicker">LUẬT CHƠI CỦA CLUB</div><h2>Rõ ràng từ đầu.<br><em>Không có phí ẩn.</em></h2><p>Breakfast Club chỉ kết nối những người có cùng nhu cầu với quán phù hợp. Không bán hàng, không thu tiền, không nhận đơn và không tổ chức giao đồ ăn. Người mua và quán tự quyết định có giao dịch hay không.</p></div><div class="promise-list"><div><span>01</span><b>Không thu tiền trước</b><strong>↗</strong></div><div><span>02</span><b>Không thu thập thông tin cá nhân khi đăng ký</b><strong>↗</strong></div><div><span>03</span><b>Khách và quán tự thỏa thuận</b><strong>↗</strong></div></div></section>
+
+<section class="how-section" id="how">
+ <div class="how-intro"><div class="eyebrow">HOW THE GAME WORKS</div><h2>Không làm thay.<br><em>Chỉ mở đường.</em></h2><p>Breakfast Club cung cấp nền tảng. Người có ý tưởng tự phát triển deal; quán và người mua tự quyết định giao dịch.</p></div>
+ <div class="role-grid">
+  <article class="role-card role-buyer"><span class="role-number">01</span><div class="role-icon">💡</div><h3>Người có nhu cầu</h3><p>Muốn ăn, mua hoặc sử dụng thứ gì đó với điều kiện tốt hơn? Đăng ý tưởng và rủ người cùng nhu cầu.</p><span class="role-action">Tạo nhu cầu <b>↗</b></span></article>
+  <article class="role-card role-steward"><span class="role-number">02</span><div class="role-icon">⚡</div><h3>Người khởi xướng</h3><p>Người đề xuất chính là người đứng ra phát triển deal: tìm cộng đồng, liên hệ nhà cung cấp và thương lượng.</p><span class="role-action">Làm chủ deal <b>↗</b></span></article>
+  <article class="role-card role-supplier"><span class="role-number">03</span><div class="role-icon">🏪</div><h3>Nhà cung cấp</h3><p>Quán có hàng cần bán, khung giờ vắng hoặc công suất dư? Đưa ra một deal để cộng đồng cùng biết.</p><span class="role-action">Đưa deal lên <b>↗</b></span></article>
+ </div>
+</section>
+
+<section class="manifesto">
+ <div class="manifesto-mark">bc.</div><div><div class="eyebrow">THE PLATFORM PROMISE</div><h2>Người nghĩ ra cơ hội<br>được quyền phát triển nó.</h2><p>Breakfast Club không đứng giữa để bán hàng. Không gom tiền, không ôm đơn, không vận chuyển. Giá trị của nền tảng nằm ở việc giúp nhu cầu và nguồn cung tìm thấy nhau.</p></div>
+ <div class="manifesto-list"><span><b>01</b> Người khởi xướng sở hữu quá trình phát triển deal</span><span><b>02</b> Người mua tự chọn tham gia</span><span><b>03</b> Quán và khách tự thỏa thuận trực tiếp</span></div>
+</section>
 </main>
-<footer class="footer"><a class="brand footer-brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><p>Kết nối nhu cầu ăn sáng. Bắt đầu từ một tô phở.</p><button id="openOps" type="button">Khu vực vận hành ↗</button><small>© 2026 Breakfast Club · Made for good mornings.</small></footer>
 
-<div class="modal" id="authModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="close" id="closeAuth" type="button" aria-label="Đóng">×</button><div class="kicker">BREAKFAST CLUB / OPS</div><h2 id="authTitle">Khu vực vận hành</h2><p>Đăng nhập vào khu vực quản trị Breakfast Club.</p><form id="loginForm"><label>Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="button primary full" type="submit">Đăng nhập →</button></form><div class="form-message" id="loginMessage" role="status"></div><div class="auth-foot">Chỉ tài khoản được cấp quyền mới truy cập dữ liệu vận hành.</div></section></div>
+<footer class="site-footer">
+ <a class="brand" href="#"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
+ <p>Một ý tưởng nhỏ. Một cộng đồng. Một deal tốt.</p>
+ <span>© 2026 Breakfast Club</span>
+</footer>
 
-<section class="ops" id="opsShell" hidden><div class="ops-bar"><a class="brand" href="#"><span class="mark">b<span>c</span></span><span>breakfast<span class="orange">club</span></span></a><div><span class="role-chip" id="roleLabel">OPS</span><button id="logoutButton">Đăng xuất ↗</button></div></div><div class="ops-content">
- <div class="ops-title"><div><div class="kicker">CONTROL ROOM / BREAKFAST 001</div><h1>Chào buổi sáng.</h1><p id="opsSubtitle">Theo dõi nhu cầu và trạng thái chiến dịch.</p></div><span>PHỞ · CAMPAIGN 001</span></div>
- <div class="stats"><article><small>TỔNG QUAN TÂM</small><b id="opsTotal">0</b><span>Mốc thương lượng: <b id="opsTarget">10</b></span></article><article><small>ĐẾN LẤY</small><b id="opsPickup">0</b><span>Chọn tự lấy tại quán</span></article><article><small>MUỐN GIAO</small><b id="opsDelivery">0</b><span>Chọn giao tận nơi</span></article></div>
- <div class="panel stage-panel"><div class="panel-head"><div><div class="kicker">CAMPAIGN STATUS</div><h2>Trạng thái chiến dịch</h2></div><span id="opsStage" class="status">ĐANG GOM</span></div><p>Chỉ chuyển trạng thái sau khi quán đã phản hồi về món và khả năng phục vụ. Breakfast Club chỉ công bố thông tin để hai bên tự trao đổi.</p><div class="stage-actions"><button data-stage="collecting">Đang gom</button><button data-stage="negotiating">Đang thương lượng</button><button data-stage="confirmed">Quán đã đồng ý</button><button data-stage="paused">Tạm dừng</button></div></div>
- <div class="panel admin-only offer-editor"><div class="panel-head"><div><div class="kicker">RESTAURANT DEAL / PUBLIC INFO</div><h2>Cập nhật điều kiện đã chốt</h2></div><span>✎</span></div>
-  <p>Chỉ nhập thông tin đã được quán xác nhận. Sau khi lưu, khách sẽ nhìn thấy nội dung này trên trang chủ.</p>
-  <form id="campaignOfferForm" class="offer-form">
-   <label for="offerPrice">Giá / mức giá</label><input id="offerPrice" maxlength="80" placeholder="Ví dụ: 35.000đ / tô">
-   <label for="offerPickupWindow">Khung giờ tự lấy</label><input id="offerPickupWindow" maxlength="120" placeholder="Ví dụ: 06:30–09:00 mỗi ngày">
-   <label for="offerDelivery">Thông tin nhận món / khả năng giao của quán</label><input id="offerDelivery" maxlength="160" placeholder="Thông tin quán xác nhận; không phải cam kết giao của Breakfast Club">
-   <label for="offerNote">Ghi chú khách cần biết</label><textarea id="offerNote" maxlength="300" rows="3" placeholder="Thông tin đã thống nhất với quán..."></textarea>
-   <button class="button primary full" type="submit">Lưu và công bố thông tin →</button><div id="offerMessage" class="form-message" role="status"></div>
+<nav class="mobile-nav" aria-label="Điều hướng nhanh">
+ <a href="#explore"><span>⌕</span>Khám phá</a>
+ <button data-open-create><span>＋</span>Tạo deal</button>
+ <a href="#myDeals"><span>◎</span>Deal của tôi</a>
+</nav>
+
+<div class="modal-backdrop" id="createModal" hidden>
+ <section class="create-dialog" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+  <button class="modal-close" id="closeCreate" type="button" aria-label="Đóng">×</button>
+  <div class="eyebrow">START A DEAL / BẮT ĐẦU TỪ MỘT Ý TƯỞNG</div>
+  <h2 id="createTitle">Mày muốn tạo deal kiểu nào?</h2>
+  <p class="modal-intro">Chọn vai trò của mày. Người tạo deal là người phụ trách phát triển deal đó.</p>
+  <div class="deal-type-switch">
+   <button type="button" class="deal-type-option active" data-create-type="community"><span>💡</span><b>Tôi có nhu cầu</b><small>Tìm người cùng mua, rồi tự thương lượng với quán.</small></button>
+   <button type="button" class="deal-type-option" data-create-type="merchant"><span>🏪</span><b>Tôi có deal từ quán</b><small>Đưa ưu đãi hoặc hàng cần bán đến cộng đồng.</small></button>
+  </div>
+  <form id="createDealForm">
+   <input type="hidden" id="createOrigin" value="community">
+   <div class="form-section-title">THÔNG TIN DEAL</div>
+   <label class="field-label" for="dealTitle">Tên deal / món / sản phẩm <i>*</i></label>
+   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Mì bò kho giá tốt cho dân văn phòng">
+   <div class="form-two">
+    <div><label class="field-label" for="dealCategory">Danh mục <i>*</i></label><select class="form-input" id="dealCategory" required><option value="Ăn uống">Ăn uống</option><option value="Cà phê">Cà phê</option><option value="Thực phẩm">Thực phẩm</option><option value="Hàng hóa">Hàng hóa</option><option value="Dịch vụ">Dịch vụ</option><option value="Khác">Khác</option></select></div>
+    <div><label class="field-label" for="dealArea">Khu vực <i>*</i></label><input class="form-input" id="dealArea" maxlength="100" required placeholder="Ví dụ: Bình Thạnh, TP.HCM"></div>
+   </div>
+   <label class="field-label" for="dealDescription">Mô tả ngắn</label>
+   <textarea class="form-input form-textarea" id="dealDescription" maxlength="600" rows="3" placeholder="Bạn muốn có deal này vì sao? Điều kiện mong muốn?"></textarea>
+
+   <div id="communityFields">
+    <div class="form-section-title">NHU CẦU CỘNG ĐỒNG</div>
+    <div class="form-two">
+     <div><label class="field-label" for="targetPeople">Muốn tìm bao nhiêu người?</label><input class="form-input" id="targetPeople" type="number" min="2" max="10000" value="10"></div>
+     <div><label class="field-label" for="targetPrice">Mức giá mong muốn</label><input class="form-input" id="targetPrice" maxlength="80" placeholder="Ví dụ: dưới 35.000đ"></div>
+    </div>
+    <p class="field-hint">Đây là mục tiêu tập hợp nhu cầu, không phải cam kết số lượng hay giá bán.</p>
+   </div>
+
+   <div id="merchantFields" hidden>
+    <div class="form-section-title">DEAL TỪ NHÀ CUNG CẤP</div>
+    <label class="field-label" for="merchantName">Tên quán / nhà cung cấp <i>*</i></label>
+    <input class="form-input" id="merchantName" maxlength="100" placeholder="Tên quán hoặc đơn vị">
+    <div class="form-two">
+     <div><label class="field-label" for="offerPrice">Giá / điều kiện deal <i>*</i></label><input class="form-input" id="offerPrice" maxlength="80" placeholder="Ví dụ: 29.000đ / phần"></div>
+     <div><label class="field-label" for="availableQuantity">Số lượng có thể cung cấp</label><input class="form-input" id="availableQuantity" type="number" min="1" max="1000000" placeholder="Ví dụ: 50"></div>
+    </div>
+    <div class="form-two">
+     <div><label class="field-label" for="merchantTarget">Số người tối thiểu</label><input class="form-input" id="merchantTarget" type="number" min="2" max="10000" value="10"></div>
+     <div><label class="field-label" for="expiresOn">Hạn deal</label><input class="form-input" id="expiresOn" type="date"></div>
+    </div>
+    <p class="field-hint warning-hint">Deal từ quán do người đăng tự cung cấp thông tin. Người mua cần tự xác minh điều kiện trực tiếp với quán trước khi giao dịch.</p>
+   </div>
+   <div class="form-consent"><span>◉</span><p>Không cần tên, số điện thoại hay thanh toán để tạo ý tưởng. Mã quản lý deal được lưu trên trình duyệt này.</p></div>
+   <div class="form-actions"><button type="button" class="button button-light" id="cancelCreate">Để sau</button><button type="submit" class="button button-dark" id="submitDeal">Đăng deal <span>→</span></button></div>
+   <div id="createMessage" class="form-message" role="status" aria-live="polite"></div>
   </form>
- </div>
- <div class="panel admin-only weekly-menu-admin"><div class="panel-head"><div><div class="kicker">COMMUNITY MENU</div><h2>Quản lý menu tuần</h2></div><span>🍜</span></div><p>Chỉ đánh dấu “quán xác nhận có món”, “hết món” hoặc “chỉ bán cuối tuần” sau khi đã kiểm tra với quán.</p><div id="adminWeeklyMenu"></div><div id="adminMenuMessage" class="form-message" role="status"></div></div>
- <div class="ops-grid" hidden><div class="panel admin-only"><div class="panel-head"><div><div class="kicker">ONE-TIME PASS</div><h2>Phát Breakfast Pass</h2></div><span>🎟️</span></div><p>Chỉ phát sau khi quán đã đồng ý. Mỗi mã dùng được đúng một lần.</p><label for="passVisitor">Chọn lượt đăng ký cần phát pass</label><select id="passVisitor"></select><button id="issuePass" class="button primary full">Tạo mã pass →</button><div id="newPass" class="new-pass" hidden></div></div>
- <div class="panel admin-only"><div class="panel-head"><div><div class="kicker">PASS REGISTER</div><h2>Mã đã phát gần đây</h2></div><button id="refreshPasses">Làm mới ↻</button></div><div id="passList"><p class="empty">Chưa có mã nào được phát.</p></div></div></div>
- <div class="panel restaurant-panel" id="restaurantPanel" hidden><div class="panel-head"><div><div class="kicker">RESTAURANT DESK</div><h2>Kiểm tra Breakfast Pass</h2></div><span>✓</span></div><p>Nhập mã khách đưa. Mã hợp lệ sẽ được đánh dấu đã sử dụng ngay, không thể dùng lần thứ hai.</p><form id="redeemForm" class="redeem"><input id="redeemCode" autocomplete="off" placeholder="VD: BC-A1B2C3D4" required><button class="button primary" type="submit">Kiểm tra mã →</button></form><div id="redeemResult" class="redeem-result" role="status"></div></div>
- <div class="ops-note">ⓘ <span>Đăng ký quan tâm chỉ lưu lựa chọn nhận hàng và một mã ngẫu nhiên để chống đăng ký trùng trên cùng thiết bị. Không lưu tên, số điện thoại, email hay địa chỉ khách hàng.</span></div><button id="backHome" class="back-home">← Trở về trang chủ</button>
-</div></section>
-</body></html>
+ </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
