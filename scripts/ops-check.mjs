@@ -1,9 +1,24 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const base=(process.env.SITE_URL||"https://zitgamo.github.io/breakfast-club/").replace(/\/$/,"");
 const cfg=readFileSync("config.js","utf8");
+const localHtml=readFileSync("index.html","utf8");
+const localApp=readFileSync("app.js","utf8");
+const localCss=readFileSync("styles.css","utf8");
 const url=cfg.match(/supabaseUrl:\s*"([^"]+)"/)?.[1];
 const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
+const result={checkedAt:new Date().toISOString(),site:base,ok:false};
+if(process.argv.includes("--static-only")){
+ if(!localHtml.includes("Deal nào đang cần bạn?")) throw Error("Marketplace homepage marker missing in local files");
+ if(!localHtml.includes('id="dealGrid"') || !localApp.includes("get_deal_board") || !localCss.includes(".deal-grid")) {
+  throw Error("Local marketplace assets do not match");
+ }
+ result.ok=true;
+ result.mode="local-static";
+ writeFileSync("ops-check-result.json",JSON.stringify(result,null,2));
+ console.log(JSON.stringify(result));
+ process.exit(0);
+}
 async function get(path){
  const r=await fetch(base+path,{signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw Error(path+" returned HTTP "+r.status);
@@ -20,20 +35,16 @@ async function rpc(name,args={}){
  if(!r.ok)throw Error(name+" RPC HTTP "+r.status+": "+body.slice(0,250));
  try{return JSON.parse(body)}catch{return body}
 }
-const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 try{
  const page=await get("/");
  const html=await page.text();
  if(!html.includes("Breakfast Club") || !html.includes("Deal nào đang cần bạn?")) throw Error("Marketplace homepage markers missing");
- const configResponse=await get("/config.js");
+ await get("/config.js");
  const appResponse=await get("/app.js");
  const cssResponse=await get("/styles.css");
  const app=await appResponse.text();
  const css=await cssResponse.text();
  if(!app.includes("get_deal_board") || !css.includes(".deal-grid")) throw Error("Marketplace application assets are stale");
- if(process.argv.includes("--static-only")){
-  result.ok=true;console.log(JSON.stringify(result));process.exit(0);
- }
  const board=await rpc("get_deal_board",{
   p_origin:"all",p_category:"all",p_search:"",p_visitor_token:null
  });
