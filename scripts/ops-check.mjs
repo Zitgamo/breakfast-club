@@ -9,7 +9,7 @@ const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
 const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 if(process.argv.includes("--static-only")){
- if(!localHtml.includes("Deal nào đang cần bạn?")) throw Error("Marketplace homepage marker missing in local files");
+ if(!localHtml.includes("Deal đang tìm người")) throw Error("Marketplace homepage marker missing in local files");
  if(!localHtml.includes('id="dealGrid"') || !localApp.includes("get_deal_board") || !localCss.includes(".deal-grid")) {
   throw Error("Local marketplace assets do not match");
  }
@@ -38,7 +38,7 @@ async function rpc(name,args={}){
 try{
  const page=await get("/");
  const html=await page.text();
- if(!html.includes("Breakfast Club") || !html.includes("Deal nào đang cần bạn?")) throw Error("Marketplace homepage markers missing");
+ if(!html.includes("Breakfast Club") || !html.includes("Deal đang tìm người")) throw Error("Marketplace homepage markers missing");
  await get("/config.js");
  const appResponse=await get("/app.js");
  const cssResponse=await get("/styles.css");
@@ -46,7 +46,7 @@ try{
  const css=await cssResponse.text();
  if(!app.includes("get_deal_board") || !css.includes(".deal-grid")) throw Error("Marketplace application assets are stale");
  const board=await rpc("get_deal_board",{
-  p_origin:"all",p_category:"all",p_search:"",p_visitor_token:null
+  p_origin:"community",p_category:"all",p_search:"",p_visitor_token:null
  });
  if(!board || !Array.isArray(board.deals) || typeof board.total!=="number") throw Error("Deal board RPC response shape is invalid");
  result.marketplace={total:board.total,active:board.active,returned:board.deals.length};
