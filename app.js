@@ -102,6 +102,11 @@ function renderDealCard(deal){
   const dealMeta=deal.origin==="merchant"
     ? '<div class="deal-economics"><span><small>GIÁ / ƯU ĐÃI</small><b>'+moneyOrText(deal.offer_price)+'</b></span><span><small>SỐ LƯỢNG</small><b>'+(deal.available_quantity ? Number(deal.available_quantity).toLocaleString("vi-VN") : "Chưa nêu")+'</b></span></div>'
     : '<div class="deal-economics"><span><small>MỨC GIÁ MONG MUỐN</small><b>'+moneyOrText(deal.target_price)+'</b></span><span><small>MỤC TIÊU NHÓM</small><b>'+target.toLocaleString("vi-VN")+' người</b></span></div>';
+  const channelHint=deal.joined_by_me && deal.discussion_url
+    ? '<a class="discussion-link" href="'+esc(deal.discussion_url)+'" target="_blank" rel="noopener noreferrer">Vào kênh trao đổi ↗</a>'
+    : deal.has_discussion_channel
+      ? '<span class="channel-locked">Tham gia để mở kênh trao đổi</span>'
+      : '<span class="channel-locked">Chưa có link trao đổi</span>';
   const joinButton=isMine
     ? '<button class="deal-action deal-action-mine" type="button" disabled>Deal của mày ✓</button>'
     : deal.joined_by_me
@@ -116,6 +121,7 @@ function renderDealCard(deal){
     +'<p class="deal-description">'+esc(deal.description || (deal.origin==="merchant" ? "Nhà cung cấp đưa ra một cơ hội bán hàng cho cộng đồng." : "Có cùng nhu cầu? Tham gia để giúp người khởi xướng phát triển deal."))+'</p>'
     +dealMeta
     +'<div class="deal-owner-line"><span class="owner-avatar">'+(deal.origin==="merchant"?"Q":"Ý")+'</span><span>'+subtitle+'</span></div>'
+    +'<div class="deal-channel-row">'+channelHint+'</div>'
     +'<div class="deal-progress"><div class="progress-caption"><span>'+count.toLocaleString("vi-VN")+' lượt quan tâm</span><b>'+progress+'%</b></div><div class="progress-track"><span style="width:'+progress+'%"></span></div><small>'+Math.max(target-count,0).toLocaleString("vi-VN")+' người nữa để đạt mục tiêu tham khảo</small></div>'
     +'<div class="deal-card-foot"><span class="deal-date">Đăng '+dateLabel(deal.created_at)+'</span>'+joinButton+'</div>'
     +(deal.origin==="merchant" ? '<p class="merchant-disclaimer">Thông tin do người đăng cung cấp · Tự xác minh với quán trước khi giao dịch</p>' : '')
@@ -142,7 +148,7 @@ function renderMyDeals(){
   host.innerHTML=items.map(item=>{
     const token=ownerMap[item.id];
     const options=["gathering","negotiating","connected","paused","closed"].map(status=>'<option value="'+status+'" '+(item.status===status?"selected":"")+'>'+statusLabel(status)+'</option>').join("");
-    return '<article class="my-deal-card"><div class="my-deal-top"><span class="origin-badge '+(item.origin==="merchant"?"merchant-badge":"community-badge")+'">'+(item.origin==="merchant"?"DEAL TỪ QUÁN":"Ý TƯỞNG CỘNG ĐỒNG")+'</span><span class="my-deal-interest">'+Number(item.interest_count||0)+' lượt quan tâm</span></div><h3>'+esc(item.title)+'</h3><p>'+esc(item.area_label)+' · '+esc(item.category)+'</p><div class="owner-controls"><label>Trạng thái deal<select data-owner-status="'+esc(item.id)+'">'+options+'</select></label><button class="button button-dark button-small" type="button" data-save-status="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Cập nhật</button></div></article>';
+    return '<article class="my-deal-card"><div class="my-deal-top"><span class="origin-badge '+(item.origin==="merchant"?"merchant-badge":"community-badge")+'">'+(item.origin==="merchant"?"DEAL TỪ QUÁN":"Ý TƯỞNG CỘNG ĐỒNG")+'</span><span class="my-deal-interest">'+Number(item.interest_count||0)+' lượt quan tâm</span></div><h3>'+esc(item.title)+'</h3><p>'+esc(item.area_label)+' · '+esc(item.category)+'</p><div class="owner-controls"><label>Trạng thái deal<select data-owner-status="'+esc(item.id)+'">'+options+'</select></label><button class="button button-dark button-small" type="button" data-save-status="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Cập nhật</button></div><div class="owner-channel"><label>Kênh trao đổi / link nhóm<input type="url" data-deal-channel="'+esc(item.id)+'" maxlength="500" value="'+esc(item.discussion_url||"")+'" placeholder="https://zalo.me/…"></label><button type="button" class="text-action" data-save-channel="'+esc(item.id)+'" data-owner-token="'+esc(token)+'">Lưu link trao đổi ↗</button></div></article>';
   }).join("");
 }
 async function refreshBoard(){
@@ -245,7 +251,8 @@ async function createDeal(event){
     p_merchant_name:origin==="merchant"?$("#merchantName").value.trim():"",
     p_offer_price:origin==="merchant"?$("#offerPrice").value.trim():"",
     p_available_quantity:origin==="merchant"&&quantity?Number(quantity):null,
-    p_expires_on:origin==="merchant"&&$("#expiresOn").value?$("#expiresOn").value:null
+    p_expires_on:origin==="merchant"&&$("#expiresOn").value?$("#expiresOn").value:null,
+    p_discussion_url:$("#dealDiscussionUrl").value.trim()
   };
   const button=$("#submitDeal");
   button.disabled=true;button.textContent="Đang đăng deal…";
@@ -295,7 +302,19 @@ async function saveStatus(id,token,button){
   finally{button.disabled=false;button.textContent="Cập nhật";}
 }
 
-$$("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate(button.dataset.createOrigin||"community")));
+async function saveDiscussionUrl(id,token,button){
+  const input=$('[data-deal-channel="'+CSS.escape(id)+'"]');
+  const original=button.textContent;
+  button.disabled=true;button.textContent="Đang lưu…";
+  try{
+    const {error}=await db.rpc("set_deal_discussion_url",{p_deal_id:id,p_creator_token:token,p_discussion_url:input.value.trim()});
+    if(error)throw error;
+    await refreshBoard();
+    showToast("Đã cập nhật kênh trao đổi. Người quan tâm sẽ thấy link sau khi tham gia.");
+  }catch(error){showToast(error?.message||"Không lưu được link trao đổi.",true);}
+  finally{button.disabled=false;button.textContent=original;}
+}
+$("[data-open-create]").forEach(button=>button.addEventListener("click",()=>openCreate(button.dataset.createOrigin||"community")));
 $("#closeCreate").addEventListener("click",closeCreate);
 $("#cancelCreate").addEventListener("click",closeCreate);
 $("#createModal").addEventListener("click",event=>{if(event.target===$("#createModal"))closeCreate()});
@@ -322,8 +341,10 @@ $("#dealGrid").addEventListener("click",event=>{
   if(button)joinDeal(button.dataset.joinDeal,button);
 });
 $("#myDealsGrid").addEventListener("click",event=>{
-  const button=event.target.closest("[data-save-status]");
-  if(button)saveStatus(button.dataset.saveStatus,button.dataset.ownerToken,button);
+  const statusButton=event.target.closest("[data-save-status]");
+  if(statusButton){saveStatus(statusButton.dataset.saveStatus,statusButton.dataset.ownerToken,statusButton);return;}
+  const channelButton=event.target.closest("[data-save-channel]");
+  if(channelButton)saveDiscussionUrl(channelButton.dataset.saveChannel,channelButton.dataset.ownerToken,channelButton);
 });
 document.addEventListener("keydown",event=>{
   if((event.metaKey||event.ctrlKey) && event.key.toLowerCase()==="k"){
