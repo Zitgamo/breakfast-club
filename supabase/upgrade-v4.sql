@@ -33,6 +33,7 @@ begin
   v_token_limit := 8;
   v_global_limit := case when p_action='interest' then 80 else 160 end;
   perform pg_advisory_xact_lock(hashtext('breakfast-club-rate-'||p_action));
+  delete from public.public_write_events where created_at < now()-interval '7 days';
   select count(*) into v_token_count from public.public_write_events
    where visitor_token=p_token and action=p_action and created_at > now()-interval '1 hour';
   select count(*) into v_global_count from public.public_write_events
