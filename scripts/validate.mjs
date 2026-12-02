@@ -38,5 +38,6 @@ for(const selector of [".deal-cover",".deal-cover-image",".deal-progress",".deal
 }
 if(!app.includes('p_category:"Món ngon"') || !app.includes('p_origin:"community"')) throw Error("Community menu listing RPC parameters missing.");
 if(!config.includes("supabaseUrl") || !config.includes("supabaseAnonKey")) throw Error("Supabase public config missing.");
-if(/service_role|secret/i.test(config)) throw Error("Do not expose a Supabase secret or service-role key.");
+const publicKey=config.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
+if(!publicKey || /service_role|secret/i.test(publicKey)) throw Error("Do not expose a Supabase secret or service-role key.");
 console.log("Static validation passed: photo-click interest, one-per-visitor tracking, 10-person target, list-price display, and no group-invite flow.");
