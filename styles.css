@@ -253,3 +253,54 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  .hero-photo-main{height:225px}
  .hero-photo-side{height:177px}
 }
+
+
+/* Larger, photo-forward hero — let the food photography lead */
+@media(min-width:901px){
+ .page-shell{width:min(1160px,calc(100% - 56px))}
+ .intro{
+  grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+  gap:30px;
+  padding-top:18px;
+  padding-bottom:66px;
+ }
+ .hero-gallery{
+  min-height:500px;
+  grid-template-columns:1.08fr .92fr;
+  gap:15px;
+ }
+ .hero-photo-main{height:460px}
+ .hero-photo-side{height:355px;margin-top:72px}
+ .hero-photo{border-radius:22px}
+ .hero-photo figcaption{left:14px;right:14px;bottom:14px;padding:12px 14px}
+ .hero-photo figcaption b{font-size:15px}
+ .hero-photo figcaption small{font-size:9px}
+ .hero-gallery-sticker{right:8%;bottom:9px;padding:11px 15px;font-size:10px}
+}
+@media(min-width:701px) and (max-width:900px){
+ .page-shell{width:min(860px,calc(100% - 42px))}
+ .intro{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:20px}
+ .hero-gallery{min-height:420px;grid-template-columns:1.05fr .95fr;gap:11px}
+ .hero-photo-main{height:385px}
+ .hero-photo-side{height:295px;margin-top:54px}
+ .hero-gallery-sticker{right:4%;bottom:2px}
+}
+@media(max-width:700px){
+ .hero-gallery{
+  width:min(100%,520px);
+  min-height:370px;
+  grid-template-columns:1.08fr .92fr;
+  gap:12px;
+ }
+ .hero-photo-main{height:345px;border-radius:18px}
+ .hero-photo-side{height:275px;margin-top:50px;border-radius:18px}
+ .hero-photo figcaption{left:9px;right:9px;bottom:9px;padding:9px 10px}
+ .hero-photo figcaption b{font-size:11px}
+ .hero-photo figcaption small{font-size:8px}
+ .hero-gallery-sticker{right:3%;bottom:0;padding:9px 11px;font-size:8px}
+}
+@media(max-width:390px){
+ .hero-gallery{min-height:320px;gap:9px}
+ .hero-photo-main{height:295px}
+ .hero-photo-side{height:230px;margin-top:40px}
+}
