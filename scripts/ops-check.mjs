@@ -9,8 +9,8 @@ const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
 const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 if(process.argv.includes("--static-only")){
- if(!localHtml.includes("Thấy ngon thì bấm") || !localHtml.includes('id="dealGrid"') || !localHtml.includes('id="heroGallery"')) throw Error("Demand-board homepage or clickable hero photos are missing");
- if(!localHtml.includes('data-hero-food="pho"') || !localHtml.includes('data-hero-food="coffee"') || !localApp.includes("registerHeroClick") || !localApp.includes("get_deal_board") || !localCss.includes(".deal-cover")) {
+ if(!localHtml.includes("Thấy ngon thì bấm") || !localHtml.includes('id="dealGrid"') || !localHtml.includes('id="heroGallery"') || !localHtml.includes('id="ownerModal"') || !localHtml.includes('id="boardFilters"')) throw Error("Marketplace homepage, filters or owner workspace are missing");
+ if(!localHtml.includes('data-hero-food="pho"') || !localHtml.includes('data-hero-food="coffee"') || !localApp.includes("registerHeroClick") || !localApp.includes("get_deal_board") || !localApp.includes("get_my_deals") || !localApp.includes("update_deal_status") || !localCss.includes(".deal-cover") || !localCss.includes(".owner-deal-card")) {
   throw Error("Local photo-click demand-board assets do not match");
  }
  result.ok=true;
@@ -38,15 +38,15 @@ async function rpc(name,args={}){
 try{
  const page=await get("/");
  const html=await page.text();
- if(!html.includes("Breakfast Club") || !html.includes("Thấy ngon thì bấm") || !html.includes('data-hero-food="pho"') || !html.includes('data-hero-food="coffee"')) throw Error("Photo-click demand-board homepage markers missing");
+ if(!html.includes("Breakfast Club") || !html.includes("Thấy ngon thì bấm") || !html.includes('data-hero-food="pho"') || !html.includes('data-hero-food="coffee"') || !html.includes('id="ownerModal"') || !html.includes('id="boardFilters"')) throw Error("Marketplace homepage markers missing");
  await get("/config.js");
  const appResponse=await get("/app.js");
  const cssResponse=await get("/styles.css");
  const app=await appResponse.text();
  const css=await cssResponse.text();
- if(!app.includes('"get_deal_board"') || !app.includes("registerHeroClick") || !app.includes('"join_deal"') || !css.includes(".deal-cover") || !css.includes(".hero-gallery")) throw Error("Photo-click demand-board assets are stale");
+ if(!app.includes('"get_deal_board"') || !app.includes("registerHeroClick") || !app.includes('"join_deal"') || !app.includes('"get_my_deals"') || !app.includes('"update_deal_status"') || !app.includes('"set_deal_discussion_url"') || !css.includes(".deal-cover") || !css.includes(".hero-gallery") || !css.includes(".owner-deal-card")) throw Error("Marketplace assets are stale");
  const board=await rpc("get_deal_board",{
-  p_origin:"community",p_category:"all",p_search:"",p_visitor_token:null
+  p_origin:"all",p_category:"all",p_search:"",p_visitor_token:null
  });
  if(!board || !Array.isArray(board.deals) || typeof board.total!=="number") throw Error("Deal board RPC response shape is invalid");
  result.marketplace={total:board.total,active:board.active,returned:board.deals.length};
