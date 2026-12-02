@@ -92,7 +92,7 @@ function renderDealCard(deal){
     +'<span class="deal-cover-shade"></span>'
     +'<span class="deal-cover-top"><span>'+visual.icon+' '+visual.label+'</span><span>MỐC '+target+' LƯỢT</span></span>'
     +'<span class="deal-cover-bottom">'
-    +'<span class="deal-count-row"><b>'+count+'</b><span>/ '+target+' người quan tâm</span></span>'
+    +'<span class="deal-count-row"><b>'+count+'</b><span>/ '+target+' lượt quan tâm</span></span>'
     +'<span class="deal-progress"><i style="width:'+progress+'%"></i></span>'
     +'<span class="deal-tap-label">'+buttonLabel+'</span>'
     +'</span>'
