@@ -17,7 +17,7 @@ for(const rpc of ['"get_deal_board"','"create_deal"','"join_deal"','"get_my_deal
 for(const required of ["data-join-deal","registerHeroClick","joined_by_me","interest_count","target_price","offer_price","p_target_people:targetDefault","p_target_price:","p_offer_price:","creatorDealMap","rememberCreatorDeal","renderOwnerDeals","p_origin:origin","p_visitor_token:visitorToken()"]) {
   if(!app.includes(required)) throw Error("Missing click-to-demand behavior: "+required);
 }
-for(const copy of ["Thấy ngon thì bấm.","Đủ 10 lượt, đi deal.","Mỗi trình duyệt một lượt quan tâm.","BẤM ĐỂ QUAN TÂM","GIÁ NIÊM YẾT","ĐỀ XUẤT KHI ĐỦ 10 LƯỢT","Tặng 1 hột gà cho mỗi tô"]) {
+for(const copy of ["Thấy ngon thì bấm.","Đủ 10 lượt, đi deal.","Mỗi trình duyệt một lượt quan tâm.","BẤM ĐỂ QUAN TÂM","GIÁ NIÊM YẾT","Ý TƯỞNG ƯU ĐÃI ĐỀ XUẤT","Tặng 1 hột gà cho mỗi tô"]) {
   if(!(html+app).includes(copy)) throw Error("Missing product copy: "+copy);
 }
 for(const obsolete of ["Gọi hội","Gọi hội ăn món này","Đi cùng tao","Gửi lời rủ","inviteView","shareDeal"]) {
