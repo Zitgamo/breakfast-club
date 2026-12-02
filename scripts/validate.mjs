@@ -4,6 +4,7 @@ const html=readFileSync("index.html","utf8");
 const app=readFileSync("app.js","utf8");
 const config=readFileSync("config.js","utf8");
 const css=readFileSync("styles.css","utf8");
+const dealQualityMigration=readFileSync("supabase/migrations/20261202013000_community_deal_quality.sql","utf8");
 const context={window:{}};
 vm.runInNewContext(config,context,{timeout:1000});
 const c=context.window.BREAKFAST_CONFIG;
@@ -30,6 +31,9 @@ if(!app.includes('p_origin:"community"') || !app.includes('p_category:kind==="dr
 }
 if(!css.includes(".deal-grid") || !css.includes(".hero-gallery") || !css.includes(".deal-cover") || !css.includes("@media(max-width:700px)")) throw Error("Visual marketplace layout missing");
 if(/(^|\s)\$\("\[data-open-create\]"\)\.forEach/.test(app) || /(^|\s)\$\("\[data-show-origin\]"\)\.forEach/.test(app)) throw Error("Multi-element event handlers must use querySelectorAll helper $");
+for(const rule of ["Đồ uống cần có tên thương hiệu.","Món ăn cần có tên quán đề xuất.","Chọn lý do hợp lệ cho deal đồ uống.","Chọn lý do hợp lệ cho deal món ăn.","char_length(v_detail) < 10"]) {
+  if(!dealQualityMigration.includes(rule)) throw Error("Missing server-side deal quality rule: "+rule);
+}
 if(!css.length) throw Error("styles.css is empty");
 if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
 console.log("Static validation passed: marketplace HTML, JS, config, RPCs, responsive CSS and public-key safety.");
