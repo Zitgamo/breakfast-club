@@ -13,7 +13,7 @@ if(!c.supabaseAnonKey || /service_role|secret/i.test(c.supabaseAnonKey)) throw E
 for(const id of ["previewBanner","homeView","inviteView","inviteContent","inviteError","myDealsGrid","myCount","createModal","createDealForm","dealTitle","dealShopName","dealArea","dealDescription","targetPeople","createMessage"]) {
   if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
 }
-for(const asset of ["styles.css?v=20261202-9","config.js?v=20261202-9","app.js?v=20261202-9"]) {
+for(const asset of ["styles.css?v=20261202-10","config.js?v=20261202-10","app.js?v=20261202-10"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
 for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status"]) {
