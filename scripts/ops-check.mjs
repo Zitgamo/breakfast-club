@@ -9,8 +9,8 @@ const key=cfg.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!url||!key) throw Error("Supabase public configuration missing");
 const result={checkedAt:new Date().toISOString(),site:base,ok:false};
 if(process.argv.includes("--static-only")){
- if(!localHtml.includes("Chọn deal mày thích") || !localHtml.includes('data-deal-type="drink"') || !localHtml.includes('data-deal-type="food"')) throw Error("Marketplace homepage or creator paths are missing");
- if(!localHtml.includes('id="dealGrid"') || !localApp.includes("get_deal_board") || !localCss.includes(".deal-grid")) {
+ if(!localHtml.includes("Ăn ngon thì") || !localHtml.includes('id="inviteView"') || !localHtml.includes('id="myDealsGrid"')) throw Error("Personal invite homepage or share view is missing");
+ if(!localHtml.includes('id="inviteContent"') || !localApp.includes("get_deal_board") || !localCss.includes(".my-invite")) {
   throw Error("Local marketplace assets do not match");
  }
  result.ok=true;
@@ -38,13 +38,13 @@ async function rpc(name,args={}){
 try{
  const page=await get("/");
  const html=await page.text();
- if(!html.includes("Breakfast Club") || !html.includes("Chọn deal mày thích")) throw Error("Marketplace homepage markers missing");
+ if(!html.includes("Breakfast Club") || !html.includes("Ăn ngon thì")) throw Error("Personal invite homepage markers missing");
  await get("/config.js");
  const appResponse=await get("/app.js");
  const cssResponse=await get("/styles.css");
  const app=await appResponse.text();
  const css=await cssResponse.text();
- if(!app.includes("get_deal_board") || !css.includes(".deal-grid")) throw Error("Marketplace application assets are stale");
+ if(!app.includes("get_deal_board") || !app.includes("function shareDeal") || !css.includes(".shared-invite")) throw Error("Personal invite application assets are stale");
  const board=await rpc("get_deal_board",{
   p_origin:"community",p_category:"all",p_search:"",p_visitor_token:null
  });
