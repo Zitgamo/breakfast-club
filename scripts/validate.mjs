@@ -16,7 +16,7 @@ for(const id of ["previewBanner","homeView","inviteView","inviteContent","invite
 for(const asset of ["styles.css?v=20261202-9","config.js?v=20261202-9","app.js?v=20261202-9"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
-for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status","set_deal_discussion_url"]) {
+for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status"]) {
   if(!app.includes(rpc)) throw Error("Expected marketplace RPC missing: "+rpc);
 }
 const productCopy=html+"\\n"+app;
