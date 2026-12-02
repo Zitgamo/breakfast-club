@@ -4,12 +4,12 @@
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const config = window.BREAKFAST_CONFIG || {};
-const ownerKey = "bc_creator_tokens_v1";
 let db = null;
 let live = false;
-let owned = [];
 let lastFocused = null;
-const inviteId = new URLSearchParams(window.location.search).get("deal");
+let board = [];
+let searchTimer = null;
+const targetDefault = 10;
 
 function uuid(){
   if(window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -22,148 +22,141 @@ function visitorToken(){
   if(!token){token=uuid();localStorage.setItem("bc_visitor_token",token);}
   return token;
 }
-function ownerMap(){
-  try{
-    const value=JSON.parse(localStorage.getItem(ownerKey)||"{}");
-    return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
-  }catch{return {};}
-}
-function saveOwner(id,token){
-  const map=ownerMap();map[id]=token;
-  localStorage.setItem(ownerKey,JSON.stringify(Object.fromEntries(Object.entries(map).slice(-60))));
-}
 function esc(value){
   return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
 function toast(message,error=false){
-  const el=$("#toast");el.textContent=message;
-  el.classList.toggle("error",error);el.classList.add("visible");
-  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("visible"),3000);
+  const el=$("#toast");
+  el.textContent=message;
+  el.classList.toggle("error",error);
+  el.classList.add("visible");
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.classList.remove("visible"),3000);
 }
 function connect(){
   try{
     if(config.supabaseUrl&&config.supabaseAnonKey&&typeof window.supabase?.createClient==="function"){
       db=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{
         auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
-        global:{headers:{"x-client-info":"breakfast-club-personal-invites"}}
+        global:{headers:{"x-client-info":"breakfast-club-click-to-demand"}}
       });
       live=true;
     }
   }catch(error){console.error("Supabase connection error",error);}
   if(!live)$("#previewBanner").hidden=false;
 }
-function shareUrl(id){
-  const url=new URL(window.location.href);
-  url.search="";url.hash="";url.searchParams.set("deal",id);
-  return url.toString();
+function normalized(value){
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 }
-async function shareDeal(id,title){
-  const url=shareUrl(id);
-  const shareData={title:"Đi ăn "+title,text:"Tao tìm được món này ngon. Đi cùng không?",url};
-  try{
-    if(navigator.share){await navigator.share(shareData);return;}
-    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Đã copy link. Gửi vào nhóm nhé.");return;}
-    const field=document.createElement("textarea");
-    field.value=url;field.style.position="fixed";field.style.opacity="0";
-    document.body.appendChild(field);field.select();
-    const copied=document.execCommand("copy");field.remove();
-    if(copied)toast("Đã copy link. Gửi vào nhóm nhé.");
-    else toast("Không copy được link này.",true);
-  }catch(error){
-    if(error?.name!=="AbortError")toast("Chưa chia sẻ được. Thử lại nhé.",true);
+function dealVisual(deal){
+  const text=normalized([deal.title,deal.category,deal.description].join(" "));
+  if(/pho/.test(text)){
+    return {
+      image:"https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260",
+      icon:"🍜",label:"PHỞ"
+    };
   }
-}
-function renderMyInvites(){
-  const host=$("#myDealsGrid");
-  const items=owned.filter(item=>ownerMap()[item.id]&&item.origin==="community");
-  $("#myCount").textContent=items.length?String(items.length):"";
-  if(!items.length){
-    host.innerHTML='<div class="empty-note"><span>Chưa có lời rủ nào.</span><small>Lần tới ăn được món ngon, ghi lại rồi gọi hội.</small></div>';
-    return;
+  if(/ca phe|coffee|cafe/.test(text)){
+    return {
+      image:"https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260",
+      icon:"☕",label:"CÀ PHÊ"
+    };
   }
-  host.innerHTML=items.map(item=>{
-    const closed=item.status==="closed";
-    const location=[item.merchant_name,item.area_label&&item.area_label!=="Chưa ghi"?item.area_label:""].filter(Boolean).join(" · ");
-    return '<article class="my-invite" id="mine-'+esc(item.id)+'">'
-      +'<div class="my-invite-main"><h3>'+esc(item.title)+'</h3><p>'+esc(location)+'</p>'
-      +(item.description?'<p class="my-note">'+esc(item.description)+'</p>':'')
-      +'<small>'+Number(item.interest_count||0)+' người nhận lời</small></div>'
-      +'<div class="my-invite-actions">'
-      +(closed?'<span class="closed-label">Đã đóng</span>':'<button class="share-button" type="button" data-share-deal="'+esc(item.id)+'" data-title="'+esc(item.title)+'">Gửi lời rủ ↗</button>')
-      +(closed?'':'<button class="close-invite" type="button" data-close-deal="'+esc(item.id)+'" data-token="'+esc(ownerMap()[item.id])+'">Đóng</button>')
-      +'</div></article>';
-  }).join("");
+  return {image:"",icon:"🍜",label:"MÓN NGON"};
 }
-async function refreshMyInvites(){
-  if(!live){owned=[];renderMyInvites();return;}
-  const tokens=Object.values(ownerMap());
-  if(!tokens.length){owned=[];renderMyInvites();return;}
-  const {data,error}=await db.rpc("get_my_deals",{p_creator_tokens:tokens});
-  if(error)throw error;
-  owned=Array.isArray(data)?data:[];
-  renderMyInvites();
-}
-function renderInvite(deal){
+function renderDealCard(deal){
   const count=Number(deal.interest_count||0);
-  const isMine=Boolean(ownerMap()[deal.id]);
+  const target=Math.max(1,Number(deal.target_people||targetDefault));
+  const progress=Math.min(100,Math.round(count/target*100));
+  const alreadyClicked=Boolean(deal.joined_by_me);
   const closed=["closed","paused","connected"].includes(deal.status);
+  const visual=dealVisual(deal);
+  const offer=deal.offer_price||"Đạt 10 lượt thì người đề xuất mang ý tưởng ưu đãi tới quán.";
+  const image=visual.image
+    ?'<img class="deal-cover-image" src="'+esc(visual.image)+'" alt="'+esc(deal.title)+'" loading="lazy">'
+    :'<span class="deal-cover-placeholder" aria-hidden="true">'+visual.icon+'</span>';
+  const disabled=alreadyClicked||closed;
+  const buttonLabel=alreadyClicked
+    ?"Bạn đã bấm rồi ✓"
+    :closed
+      ?"Món đã tạm dừng"
+      :"BẤM ẢNH ĐỂ QUAN TÂM";
+  const countLabel=count>=target
+    ?"ĐÃ ĐỦ "+target+" LƯỢT"
+    :"CÒN "+Math.max(0,target-count)+" LƯỢT NỮA";
   const location=[deal.merchant_name,deal.area_label&&deal.area_label!=="Chưa ghi"?deal.area_label:""].filter(Boolean).join(" · ");
-  const action=isMine
-    ?'<button class="button button-dark" type="button" data-share-deal="'+esc(deal.id)+'" data-title="'+esc(deal.title)+'">Gửi link cho hội ↗</button>'
-    :deal.joined_by_me
-      ?'<button class="button button-joined" type="button" disabled>Đã nhận lời ✓</button>'
-      :closed
-        ?'<button class="button button-light" type="button" disabled>Lời rủ đã đóng</button>'
-        :'<button class="button button-dark" type="button" data-join-deal="'+esc(deal.id)+'">Đi cùng tao</button>';
-  $("#inviteContent").innerHTML='<article class="shared-invite">'
-    +'<div class="shared-mark">🍜</div>'
-    +'<p class="invite-kicker">'+(isMine?"LỜI RỦ CỦA MÀY":"MÀY ĐƯỢC RỦ ĐI ĂN")+'</p>'
-    +'<h1>'+esc(deal.title)+'</h1>'
-    +'<p class="shared-location">'+esc(location)+'</p>'
-    +(deal.description?'<p class="shared-note">'+esc(deal.description)+'</p>':'')
-    +'<p class="joined-count">'+count+' người đã nhận lời</p>'
-    +action
+
+  return '<article class="deal-card" id="deal-'+esc(deal.id)+'">'
+    +'<button class="deal-cover" type="button" data-join-deal="'+esc(deal.id)+'" aria-label="'+esc(buttonLabel+" cho "+deal.title)+'" aria-pressed="'+(alreadyClicked?"true":"false")+'" '+(disabled?"disabled":"")+'>'
+    +image
+    +'<span class="deal-cover-shade"></span>'
+    +'<span class="deal-cover-top"><span>'+visual.icon+' '+visual.label+'</span><span>MỐC '+target+' LƯỢT</span></span>'
+    +'<span class="deal-cover-bottom">'
+    +'<span class="deal-count-row"><b>'+count+'</b><span>/ '+target+' lượt quan tâm</span></span>'
+    +'<span class="deal-progress"><i style="width:'+progress+'%"></i></span>'
+    +'<span class="deal-tap-label">'+buttonLabel+'</span>'
+    +'</span>'
+    +'</button>'
+    +'<div class="deal-card-body">'
+    +'<p class="deal-location">'+esc(location)+'</p>'
+    +'<h3>'+esc(deal.title)+'</h3>'
+    +(deal.description?'<p class="deal-description">'+esc(deal.description)+'</p>':'')
+    +'<div class="deal-price"><small>GIÁ NIÊM YẾT</small><b>'+esc(deal.target_price||"Chưa cập nhật")+'</b></div>'
+    +'<div class="deal-offer"><small>ĐỀ XUẤT KHI ĐỦ 10 LƯỢT</small><b>'+esc(offer)+'</b><span>Chưa phải ưu đãi được quán xác nhận.</span></div>'
+    +'<p class="deal-count-caption">'+esc(countLabel)+'</p>'
+    +'</div>'
     +'</article>';
 }
-async function refreshInvite(){
+function renderBoard(data){
+  board=Array.isArray(data?.deals)?data.deals:[];
+  $("#dealCount").textContent=board.length?board.length+" món":"";
+  $("#dealGrid").innerHTML=board.map(renderDealCard).join("");
+  $("#dealGrid").hidden=board.length===0;
+  $("#emptyState").hidden=board.length>0;
+  $("#loadError").hidden=true;
+}
+async function refreshBoard(){
   if(!live){
-    $("#inviteError").hidden=false;
-    $("#inviteError").textContent="Chưa kết nối được dữ liệu.";
+    $("#dealGrid").hidden=true;
+    $("#emptyState").hidden=true;
+    $("#loadError").hidden=false;
+    $("#loadError").textContent="Chưa kết nối được dữ liệu. Thử tải lại trang.";
     return;
-  }
-  if(!inviteId){
-    $("#inviteError").hidden=false;$("#inviteError").textContent="Link lời rủ không hợp lệ.";return;
   }
   const {data,error}=await db.rpc("get_deal_board",{
-    p_origin:"community",p_category:"all",p_search:"",p_visitor_token:visitorToken()
+    p_origin:"community",
+    p_category:"all",
+    p_search:"",
+    p_visitor_token:visitorToken()
   });
   if(error)throw error;
-  const deal=Array.isArray(data?.deals)?data.deals.find(item=>item.id===inviteId):null;
-  if(!deal){
-    $("#inviteContent").innerHTML="";
-    $("#inviteError").hidden=false;
-    $("#inviteError").textContent="Không tìm thấy lời rủ này. Hỏi người gửi link mới nhé.";
-    return;
-  }
-  $("#inviteError").hidden=true;
-  renderInvite(deal);
+  renderBoard(data);
+}
+function showLoadError(error){
+  console.error(error);
+  $("#loadError").hidden=false;
+  $("#loadError").textContent=error?.message||"Chưa tải được danh sách món. Thử tải lại trang.";
 }
 function openCreate(){
   lastFocused=document.activeElement;
   $("#createMessage").textContent="";
+  $("#createMessage").classList.remove("error");
   $("#createModal").hidden=false;
   document.body.classList.add("modal-open");
   setTimeout(()=>$("#dealTitle").focus(),50);
 }
 function closeCreate(){
-  $("#createModal").hidden=true;document.body.classList.remove("modal-open");
+  $("#createModal").hidden=true;
+  document.body.classList.remove("modal-open");
   if(lastFocused?.focus)lastFocused.focus();
 }
 function clearForm(){
   $("#createDealForm").reset();
-  $("#targetPeople").value="4";
+  $("#dealCategory").value="Món ngon";
+  $("#targetPeople").value=String(targetDefault);
+  $("#dealOffer").value="Tặng 1 hột gà cho mỗi tô";
 }
-async function createInvite(event){
+async function createDeal(event){
   event.preventDefault();
   if(!live){$("#createMessage").textContent="Chưa kết nối được dữ liệu.";return;}
   const creator=uuid();
@@ -174,95 +167,80 @@ async function createInvite(event){
     p_category:"Món ngon",
     p_area_label:$("#dealArea").value.trim(),
     p_description:$("#dealDescription").value.trim(),
-    p_target_people:4,
-    p_target_price:"",
+    p_target_people:targetDefault,
+    p_target_price:$("#dealTargetPrice").value.trim(),
     p_merchant_name:$("#dealShopName").value.trim(),
-    p_offer_price:"",
+    p_offer_price:$("#dealOffer").value.trim(),
     p_available_quantity:null,
     p_expires_on:null,
     p_discussion_url:""
   };
   const button=$("#submitDeal");
-  button.disabled=true;button.textContent="Đang tạo…";
+  button.disabled=true;
+  button.textContent="Đang đăng…";
   $("#createMessage").textContent="";
   try{
     const {data,error}=await db.rpc("create_deal",args);
     if(error)throw error;
-    if(!data?.id)throw new Error("Không tạo được lời rủ.");
-    saveOwner(data.id,creator);clearForm();closeCreate();
-    await refreshMyInvites();
-    toast("Có lời rủ mới. Gửi link cho hội nhé.");
-    document.querySelector("#mine-"+CSS.escape(data.id))?.scrollIntoView({behavior:"smooth",block:"center"});
+    if(!data?.id)throw new Error("Không tạo được món.");
+    clearForm();
+    closeCreate();
+    await refreshBoard();
+    toast("Đã đưa món lên bảng.");
+    document.querySelector("#deal-"+CSS.escape(data.id))?.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(error){
-    $("#createMessage").textContent=error?.message||"Chưa tạo được lời rủ.";
+    $("#createMessage").textContent=error?.message||"Chưa đăng được món.";
     $("#createMessage").classList.add("error");
   }finally{
-    button.disabled=false;button.textContent="Tạo lời rủ";
+    button.disabled=false;
+    button.innerHTML='Đăng món <span>↗</span>';
   }
 }
-async function joinInvite(id,button){
+async function registerClick(id,button){
   if(!live)return toast("Chưa kết nối được dữ liệu.",true);
-  button.disabled=true;button.textContent="Đang nhận lời…";
+  if(button.disabled)return;
+  button.disabled=true;
+  const original=button.innerHTML;
+  button.querySelector(".deal-tap-label").textContent="ĐANG GHI NHẬN…";
   try{
-    const {error}=await db.rpc("join_deal",{p_deal_id:id,p_visitor_token:visitorToken()});
+    const {data,error}=await db.rpc("join_deal",{
+      p_deal_id:id,
+      p_visitor_token:visitorToken()
+    });
     if(error)throw error;
-    await refreshInvite();
+    await refreshBoard();
+    toast(data?.inserted===false
+      ?"Lượt của mày đã được tính từ trước rồi."
+      :"Đã cộng 1 lượt quan tâm. Không phát sinh đơn hàng.");
   }catch(error){
-    toast(error?.message||"Chưa nhận lời được.",true);
-    button.disabled=false;button.textContent="Đi cùng tao";
+    toast(error?.message||"Chưa ghi nhận được lượt bấm.",true);
+    button.disabled=false;
+    button.innerHTML=original;
   }
-}
-async function closeInvite(id,token,button){
-  button.disabled=true;button.textContent="Đang đóng…";
-  try{
-    const {error}=await db.rpc("update_deal_status",{p_deal_id:id,p_creator_token:token,p_status:"closed"});
-    if(error)throw error;
-    await refreshMyInvites();toast("Đã đóng lời rủ.");
-  }catch(error){toast(error?.message||"Không đóng được lời rủ.",true);button.disabled=false;button.textContent="Đóng";}
 }
 
-if(inviteId){
-  $("#homeView").hidden=true;
-  $("#headerCreate").hidden=true;
-  $("#inviteView").hidden=false;
-  $("#inviteView").classList.add("invite-mode");
-}else{
-  $("#inviteView").hidden=true;
-  $("#homeView").hidden=false;
-}
 connect();
 visitorToken();
-if(inviteId)refreshInvite().catch(error=>{$("#inviteError").hidden=false;$("#inviteError").textContent=error?.message||"Chưa mở được lời rủ.";});
-else refreshMyInvites().catch(error=>{$("#loadError").hidden=false;$("#loadError").textContent=error?.message||"Chưa tải được lời rủ.";});
+refreshBoard().catch(showLoadError);
 
 $$("[data-open-create]").forEach(button=>button.addEventListener("click",openCreate));
 $("#closeCreate").addEventListener("click",closeCreate);
 $("#cancelCreate").addEventListener("click",closeCreate);
-$("#createModal").addEventListener("click",event=>{if(event.target===$("#createModal"))closeCreate();});
-$("#createDealForm").addEventListener("submit",createInvite);
-$("#myDealsGrid").addEventListener("click",event=>{
-  const share=event.target.closest("[data-share-deal]");
-  if(share){shareDeal(share.dataset.shareDeal,share.dataset.title);return;}
-  const close=event.target.closest("[data-close-deal]");
-  if(close)closeInvite(close.dataset.closeDeal,close.dataset.token,close);
+$("#createModal").addEventListener("click",event=>{
+  if(event.target===$("#createModal"))closeCreate();
 });
-$("#inviteContent").addEventListener("click",event=>{
-  const join=event.target.closest("[data-join-deal]");
-  if(join)joinInvite(join.dataset.joinDeal,join);
-  const share=event.target.closest("[data-share-deal]");
-  if(share)shareDeal(share.dataset.shareDeal,share.dataset.title);
+$("#createDealForm").addEventListener("submit",createDeal);
+$("#dealGrid").addEventListener("click",event=>{
+  const button=event.target.closest("[data-join-deal]");
+  if(button)registerClick(button.dataset.joinDeal,button);
 });
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!$("#createModal").hidden)closeCreate();
 });
 window.setInterval(()=>{
-  if(document.visibilityState!=="visible")return;
-  if(inviteId)refreshInvite().catch(()=>{});
-  else refreshMyInvites().catch(()=>{});
+  if(document.visibilityState==="visible")refreshBoard().catch(showLoadError);
 },45000);
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState!=="visible")return;
-  if(inviteId)refreshInvite().catch(()=>{});
-  else refreshMyInvites().catch(()=>{});
+  if(document.visibilityState==="visible")refreshBoard().catch(showLoadError);
 });
 })();

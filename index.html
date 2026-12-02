@@ -4,100 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbf8f1">
-<meta name="description" content="Ăn món ngon thì gọi hội đi cùng.">
+<meta name="description" content="Thấy món ngon thì bấm quan tâm. Đủ 10 lượt, mang đề xuất ưu đãi tới quán.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Breakfast Club — Ăn ngon thì gọi hội">
-<meta property="og:description" content="Ghi món ngon, gửi lời rủ, đi ăn cùng nhau.">
+<meta property="og:title" content="Breakfast Club — Thấy ngon thì bấm">
+<meta property="og:description" content="Mỗi trình duyệt một lượt quan tâm. Đủ 10 lượt thì đem đề xuất ưu đãi tới quán.">
 <meta name="twitter:card" content="summary">
-<title>Breakfast Club — Ăn ngon thì gọi hội</title>
+<title>Breakfast Club — Thấy ngon thì bấm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261202-12">
+<link rel="stylesheet" href="styles.css?v=20261202-13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}</script>
 <script src="config.js?v=20261202-11"></script>
-<script src="app.js?v=20261202-11" defer></script>
+<script src="app.js?v=20261202-13" defer></script>
 </head>
 <body>
 <div class="preview-banner" id="previewBanner" hidden>CHƯA KẾT NỐI ĐƯỢC DỮ LIỆU</div>
+
 <header class="topbar">
  <a class="brand" href="./" aria-label="Breakfast Club"><span class="brand-mark">bc</span><span>breakfast club</span></a>
- <button class="button button-dark header-cta" id="headerCreate" data-open-create>＋ Gọi hội</button>
+ <button class="button button-dark header-cta" id="headerCreate" type="button" data-open-create>＋ Đăng món</button>
 </header>
 
 <main class="page-shell">
- <section id="homeView">
-  <section class="intro">
-   <div class="intro-content">
-    <p class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB</p>
-    <h1>Ăn món ngon.<br><em>Gọi hội đi cùng.</em></h1>
-    <p class="intro-copy">Tìm được món đáng ăn? Ghi tên món, tên quán rồi gửi lời rủ cho hội bạn.</p>
-    <button class="button button-dark button-large" data-open-create><span class="button-plus">＋</span> Gọi hội ăn món này</button>
-    <div class="hero-steps" aria-label="Cách sử dụng">
-     <span><b>01</b> Chọn món & quán</span>
-     <i></i>
-     <span><b>02</b> Gửi link vào Zalo</span>
-     <i></i>
-     <span><b>03</b> Cùng đi ăn</span>
-    </div>
-   </div>
-   <div class="hero-gallery" aria-label="Ảnh món ăn">
-    <figure class="hero-photo hero-photo-main">
-     <img src="https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260" alt="Tô phở bò Việt Nam" fetchpriority="high">
-     <figcaption><b>Phở bò</b><small>Ảnh món ăn</small></figcaption>
-    </figure>
-    <figure class="hero-photo hero-photo-side">
-     <img src="https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260" alt="Cà phê sữa đá Việt Nam" loading="lazy">
-     <figcaption><b>Cà phê sữa đá</b><small>Ảnh món uống</small></figcaption>
-    </figure>
-    <div class="hero-gallery-sticker"><span>＋</span> Món ngon phải chia sẻ</div>
-   </div>
-  </section>
-
-  <section class="my-section" aria-labelledby="myTitle">
-   <div class="section-title">
-    <div><p class="section-kicker">NHỮNG CUỘC HẸN CỦA MÀY</p><h2 id="myTitle">Lời rủ của mày</h2></div>
-    <span id="myCount"></span>
-   </div>
-   <div id="myDealsGrid" class="my-invites">
-    <p class="loading">Đang tải lời rủ…</p>
-   </div>
-  </section>
- </section>
-
- <section id="inviteView" hidden>
-  <p class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB · LỜI RỦ</p>
-  <div id="inviteContent">
-   <p class="loading">Đang mở lời rủ…</p>
+ <section class="intro">
+  <div class="intro-content">
+   <p class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB</p>
+   <h1>Thấy ngon thì bấm.<br><em>Đủ 10 lượt, đi deal.</em></h1>
+   <p class="intro-copy">Mỗi người một lượt quan tâm. Đủ 10 lượt thì người đề xuất mang ý tưởng ưu đãi tới quán để thương lượng.</p>
   </div>
-  <p id="inviteError" class="error-text" hidden></p>
+  <div class="mechanic-note">
+   <b>10 lượt quan tâm</b>
+   <span>→</span>
+   <b>Đề xuất ưu đãi với quán</b>
+   <small>Chưa đặt hàng · Chưa thu tiền · Ưu đãi chỉ có khi quán đồng ý</small>
+  </div>
  </section>
- <p id="loadError" class="error-text" hidden></p>
+
+ <section class="board-section" id="board">
+  <div class="board-heading">
+   <div><p class="section-kicker">MÓN ĐANG GOM LƯỢT</p><h2>Chọn món mày muốn ăn</h2></div>
+   <span id="dealCount" class="deal-count"></span>
+  </div>
+  <div id="dealGrid" class="deal-grid" aria-live="polite">
+   <div class="loading-card">Đang tải món…</div>
+  </div>
+  <div class="empty-state" id="emptyState" hidden>
+   <div class="empty-symbol">✳</div>
+   <h3>Chưa có món nào trên bảng.</h3>
+   <p>Đăng món, ghi đúng giá quán đang bán. Mọi người bấm ảnh để góp lượt quan tâm.</p>
+   <button class="button button-dark" type="button" data-open-create>＋ Đăng món đầu tiên</button>
+  </div>
+  <p class="load-error" id="loadError" hidden></p>
+ </section>
+
+ <p class="board-footnote">Bấm vào ảnh để tính một lượt. Mỗi trình duyệt chỉ được tính một lượt cho mỗi món. Đây là tín hiệu quan tâm, không phải đơn đặt hàng.</p>
 </main>
 
-<footer class="footer"><span class="footer-brand">breakfast club<span>®</span></span><span>Ăn ngon thì gọi hội.</span></footer>
+<footer class="footer">
+ <span class="footer-brand">breakfast club<span>®</span></span>
+ <span>Không thu tiền trước. Đủ lượt mới mang đề xuất tới quán.</span>
+</footer>
 
 <div class="modal-backdrop" id="createModal" hidden>
  <section class="create-dialog" role="dialog" aria-modal="true" aria-labelledby="createTitle">
   <button class="modal-close" id="closeCreate" type="button" aria-label="Đóng">×</button>
-  <p class="eyebrow"><span class="eyebrow-dot"></span> GỌI HỘI ĐI ĂN</p>
-  <h2 id="createTitle">Món gì ngon?</h2>
-  <p class="dialog-copy">Nói cho hội biết món gì và ăn ở đâu nhé.</p>
+  <p class="eyebrow"><span class="eyebrow-dot"></span> ĐỀ XUẤT MÓN</p>
+  <h2 id="createTitle">Đăng món lên bảng</h2>
+  <p class="dialog-copy">Nhập giá quán đang bán, không tự đặt giá khuyến mãi.</p>
   <form id="createDealForm">
    <input type="hidden" id="dealCategory" value="Món ngon">
-   <input type="hidden" id="targetPeople" value="4">
+   <input type="hidden" id="targetPeople" value="10">
+
    <label class="field-label" for="dealTitle">Tên món <i>*</i></label>
-   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Phở bò tái">
-   <label class="field-label" for="dealShopName">Quán <i>*</i></label>
-   <input class="form-input" id="dealShopName" maxlength="100" required placeholder="Tên quán mày vừa ăn">
+   <input class="form-input" id="dealTitle" minlength="4" maxlength="100" required placeholder="Ví dụ: Phở bò tái">
+
+   <label class="field-label" for="dealShopName">Tên quán <i>*</i></label>
+   <input class="form-input" id="dealShopName" minlength="2" maxlength="100" required placeholder="Tên quán đang bán món này">
+
+   <label class="field-label" for="dealTargetPrice">Giá niêm yết <i>*</i></label>
+   <input class="form-input" id="dealTargetPrice" maxlength="80" required placeholder="Ví dụ: 45.000đ / tô">
+
    <label class="field-label" for="dealArea">Khu vực <span>(không bắt buộc)</span></label>
    <input class="form-input" id="dealArea" maxlength="100" placeholder="Ví dụ: Vườn Lài">
+
+   <label class="field-label" for="dealOffer">Ưu đãi muốn đề xuất khi đủ 10 lượt</label>
+   <input class="form-input" id="dealOffer" maxlength="80" value="Tặng 1 hột gà cho mỗi tô" placeholder="Ví dụ: Tặng 1 hột gà cho mỗi tô">
+   <p class="field-hint">Đây là đề xuất để thương lượng, chưa phải ưu đãi quán đã xác nhận.</p>
+
    <label class="field-label" for="dealDescription">Ghi chú <span>(không bắt buộc)</span></label>
-   <textarea class="form-input form-textarea" id="dealDescription" maxlength="500" rows="2" placeholder="Món này ngon ở điểm nào?"></textarea>
+   <textarea class="form-input form-textarea" id="dealDescription" maxlength="500" rows="2" placeholder="Thêm thông tin về món hoặc quán"></textarea>
+
    <div class="form-actions">
     <button type="button" class="button button-light" id="cancelCreate">Để sau</button>
-    <button type="submit" class="button button-dark" id="submitDeal">Tạo lời rủ <span>↗</span></button>
+    <button type="submit" class="button button-dark" id="submitDeal">Đăng món <span>↗</span></button>
    </div>
    <p id="createMessage" class="form-message" role="status" aria-live="polite"></p>
   </form>
