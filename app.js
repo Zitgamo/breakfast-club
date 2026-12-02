@@ -200,8 +200,10 @@ async function registerClick(id,button){
   if(!live)return toast("Chưa kết nối được dữ liệu.",true);
   if(button.disabled)return;
   button.disabled=true;
-  const original=button.innerHTML;
-  button.querySelector(".deal-tap-label").textContent="ĐANG GHI NHẬN…";
+  const label=button.querySelector(".deal-tap-label");
+  const original=label?.textContent||"";
+  if(label)label.textContent="ĐANG GHI NHẬN…";
+  button.setAttribute("aria-busy","true");
   try{
     const {data,error}=await db.rpc("join_deal",{
       p_deal_id:id,
@@ -214,9 +216,31 @@ async function registerClick(id,button){
       :"Đã cộng 1 lượt quan tâm. Không phát sinh đơn hàng.");
   }catch(error){
     toast(error?.message||"Chưa ghi nhận được lượt bấm.",true);
-    button.disabled=false;
-    button.innerHTML=original;
+    if(button.isConnected){
+      button.disabled=false;
+      button.removeAttribute("aria-busy");
+      if(label)label.textContent=original;
+    }
   }
+}
+function registerHeroClick(kind,button){
+  const pattern=kind==="pho"?/pho/:/ca phe|coffee|cafe/;
+  const match=board.find(item=>pattern.test(normalized([item.title,item.category].join(" "))));
+  if(!match){
+    toast(kind==="pho"
+      ?"Phở bò chưa được đăng kèm giá niêm yết nên chưa tính lượt."
+      :"Cà phê sữa đá chưa được đăng kèm giá niêm yết nên chưa tính lượt.",true);
+    return;
+  }
+  if(match.joined_by_me){
+    toast("Lượt của mày đã được tính từ trước rồi.");
+    return;
+  }
+  if(["closed","paused","connected"].includes(match.status)){
+    toast("Món này đang tạm dừng nhận lượt.",true);
+    return;
+  }
+  registerClick(match.id,button);
 }
 
 connect();
@@ -233,6 +257,10 @@ $("#createDealForm").addEventListener("submit",createDeal);
 $("#dealGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-join-deal]");
   if(button)registerClick(button.dataset.joinDeal,button);
+});
+$("#heroGallery").addEventListener("click",event=>{
+  const button=event.target.closest("[data-hero-food]");
+  if(button)registerHeroClick(button.dataset.heroFood,button);
 });
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!$("#createModal").hidden)closeCreate();
