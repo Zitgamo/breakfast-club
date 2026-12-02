@@ -13,7 +13,7 @@ if(!c.supabaseAnonKey || /service_role|secret/i.test(c.supabaseAnonKey)) throw E
 for(const id of ["previewBanner","homeView","inviteView","inviteContent","inviteError","myDealsGrid","myCount","createModal","createDealForm","dealTitle","dealShopName","dealArea","dealDescription","targetPeople","createMessage"]) {
   if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
 }
-for(const asset of ["styles.css?v=20261202-11","config.js?v=20261202-11","app.js?v=20261202-11"]) {
+for(const asset of ["styles.css?v=20261202-12","config.js?v=20261202-11","app.js?v=20261202-11"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
 for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status"]) {
@@ -38,6 +38,7 @@ for(const photo of ["https://images.pexels.com/photos/34683313/pexels-photo-3468
   if(!html.includes(photo)) throw Error("Missing restored hero photo: "+photo);
 }
 if(!css.includes(".hero-photo-main") || !css.includes(".hero-photo-side")) throw Error("Responsive hero photo layout is missing.");
+if(!css.includes("height:460px") || !css.includes("height:355px") || !css.includes("width:min(1160px")) throw Error("Large desktop food-photo hero sizing is missing.");
 if(!css.length) throw Error("styles.css is empty");
 if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
 console.log("Static validation passed: personal dining invites, share route, Supabase RPCs, responsive CSS and public-key safety.");
