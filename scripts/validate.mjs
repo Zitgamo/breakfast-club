@@ -4,7 +4,7 @@ const html=readFileSync("index.html","utf8");
 const app=readFileSync("app.js","utf8");
 const config=readFileSync("config.js","utf8");
 const css=readFileSync("styles.css","utf8");
-const dealQualityMigration=readFileSync("supabase/migrations/20261202013115_community_deal_quality.sql","utf8");
+const dealQualityMigration=readFileSync("supabase/migrations/20261202025503_personal_food_invites.sql","utf8");
 const context={window:{}};
 vm.runInNewContext(config,context,{timeout:1000});
 const c=context.window.BREAKFAST_CONFIG;
@@ -30,7 +30,7 @@ if(!app.includes('p_origin:"community"') || !app.includes('p_category:"Món ngon
   throw Error("Personal invite flow must create a simple food invite and provide a shareable link.");
 }
 if(/(^|\s)\$\("\[data-open-create\]"\)\.forEach/.test(app) || /(^|\s)\$\("\[data-show-origin\]"\)\.forEach/.test(app)) throw Error("Multi-element event handlers must use querySelectorAll helper $");
-for(const rule of ["Món ngon cần có tên quán.","v_category <> 'Món ngon'"]) {
+for(const rule of ["Nhập tên quán để bạn bè biết điểm hẹn.","v_category <> 'Món ngon'"]) {
   if(!dealQualityMigration.includes(rule)) throw Error("Missing server-side deal quality rule: "+rule);
 }
 if(!css.length) throw Error("styles.css is empty");
