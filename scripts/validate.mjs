@@ -13,7 +13,7 @@ if(!c.supabaseAnonKey || /service_role|secret/i.test(c.supabaseAnonKey)) throw E
 for(const id of ["previewBanner","homeView","inviteView","inviteContent","inviteError","myDealsGrid","myCount","createModal","createDealForm","dealTitle","dealShopName","dealArea","dealDescription","targetPeople","createMessage"]) {
   if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
 }
-for(const asset of ["styles.css?v=20261202-10","config.js?v=20261202-10","app.js?v=20261202-10"]) {
+for(const asset of ["styles.css?v=20261202-11","config.js?v=20261202-11","app.js?v=20261202-11"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
 for(const rpc of ["get_deal_board","get_my_deals","create_deal","join_deal","update_deal_status"]) {
@@ -33,6 +33,11 @@ if(/(^|\s)\$\("\[data-open-create\]"\)\.forEach/.test(app) || /(^|\s)\$\("\[data
 for(const rule of ["Nhập tên quán để bạn bè biết điểm hẹn.","v_category <> 'Món ngon'"]) {
   if(!dealQualityMigration.includes(rule)) throw Error("Missing server-side deal quality rule: "+rule);
 }
+if(!html.includes('class="hero-gallery"') || !css.includes(".hero-gallery")) throw Error("Food photo hero gallery is missing.");
+for(const photo of ["https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260","https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260"]) {
+  if(!html.includes(photo)) throw Error("Missing restored hero photo: "+photo);
+}
+if(!css.includes(".hero-photo-main") || !css.includes(".hero-photo-side")) throw Error("Responsive hero photo layout is missing.");
 if(!css.length) throw Error("styles.css is empty");
 if(/service_role|secret/i.test(String(c.supabaseAnonKey))) throw Error("Secret/service-role key detected in public config.");
 console.log("Static validation passed: personal dining invites, share route, Supabase RPCs, responsive CSS and public-key safety.");
