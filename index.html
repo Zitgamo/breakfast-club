@@ -3,143 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f7f3">
-<meta name="description" content="Tạo deal đồ uống theo brand hoặc món ăn theo quán đáng thử.">
+<meta name="theme-color" content="#f8f8f5">
+<meta name="description" content="Ăn món ngon thì gọi hội đi cùng.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Breakfast Club — Ai cũng có thể tạo deal">
-<meta property="og:description" content="Chọn thức uống theo brand hoặc món ăn có quán thật sự đáng thử. Rủ hội cùng deal.">
+<meta property="og:title" content="Breakfast Club — Ăn ngon thì gọi hội">
+<meta property="og:description" content="Ghi món ngon, gửi lời rủ, đi ăn cùng nhau.">
 <meta name="twitter:card" content="summary">
-<title>Breakfast Club — Tạo deal, rủ hội</title>
+<title>Breakfast Club — Ăn ngon thì gọi hội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261202-9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
-<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')}</script>
-<script src="config.js?v=20261201-8"></script>
-<script src="app.js?v=20261201-8" defer></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}</script>
+<script src="config.js?v=20261202-9"></script>
+<script src="app.js?v=20261202-9" defer></script>
 </head>
 <body>
-<div class="preview-banner" id="previewBanner" hidden>ĐANG Ở CHẾ ĐỘ XEM TRƯỚC · Dữ liệu chỉ lưu trên thiết bị này</div>
-<header class="site-header">
- <a class="brand" href="#" aria-label="Breakfast Club trang chủ"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
- <nav class="desktop-nav" aria-label="Điều hướng chính">
-  <a href="#explore">Khám phá deal</a>
-  <a href="#myDeals">Deal của tôi</a>
- </nav>
- <button class="button button-dark header-cta" data-open-create>Tạo deal <span>↗</span></button>
+<div class="preview-banner" id="previewBanner" hidden>CHƯA KẾT NỐI ĐƯỢC DỮ LIỆU</div>
+<header class="topbar">
+ <a class="brand" href="./" aria-label="Breakfast Club"><span class="brand-mark">bc</span><span>breakfast club</span></a>
+ <button class="button button-dark" id="headerCreate" data-open-create>＋ Gọi hội</button>
 </header>
 
-<main>
-<section class="hero creator-hero">
- <div class="hero-copy">
-  <div class="eyebrow"><span class="eyebrow-dot"></span> BREAKFAST CLUB</div>
-  <h1>Món mày thích.<br><em>Rủ hội cùng deal.</em></h1>
-  <button class="button button-dark hero-create" data-open-create>＋ Tạo deal</button>
-  <div class="hero-promise"><span>✓</span> Ẩn danh · Không thu tiền trước</div>
- </div>
- <div class="hero-gallery" aria-label="Ảnh món ăn minh họa">
-  <figure class="hero-photo hero-photo-main">
-   <img src="https://images.pexels.com/photos/34683313/pexels-photo-34683313/free-photo-of-delicious-bowl-of-vietnamese-pho-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260" alt="Ảnh minh họa phở bò" fetchpriority="high">
-   <figcaption><b>Phở bò</b><small>Ảnh minh họa</small></figcaption>
-  </figure>
-  <figure class="hero-photo hero-photo-side">
-   <img src="https://images.pexels.com/photos/36433563/pexels-photo-36433563/free-photo-of-vietnamese-iced-coffee-and-flag-glass-on-rustic-table.jpeg?auto=compress&cs=tinysrgb&dpr=1&h=750&w=1260" alt="Ảnh minh họa cà phê sữa đá" loading="lazy">
-   <figcaption><b>Cà phê sữa đá</b><small>Ảnh minh họa</small></figcaption>
-  </figure>
-  <div class="hero-gallery-sticker"><span>＋</span> Món gì cũng tạo deal được</div>
- </div>
-</section>
+<main class="page-shell">
+ <section id="homeView">
+  <div class="intro">
+   <p class="eyebrow">BREAKFAST CLUB</p>
+   <h1>Ăn ngon thì<br><em>gọi hội.</em></h1>
+   <p class="intro-copy">Ăn được món ngon, rủ vài đứa đi cùng.</p>
+   <button class="button button-dark button-large" data-open-create>＋ Gọi hội ăn món này</button>
+  </div>
+  <section class="my-section" aria-labelledby="myTitle">
+   <div class="section-title">
+    <h2 id="myTitle">Lời rủ của mày</h2>
+    <span id="myCount"></span>
+   </div>
+   <div id="myDealsGrid" class="my-invites">
+    <p class="loading">Đang tải lời rủ…</p>
+   </div>
+  </section>
+ </section>
 
-<section class="market-strip" aria-label="Số liệu nền tảng">
- <div><strong id="statDeals">—</strong><span>deal đang hiển thị</span></div>
- <div><strong id="statActive">—</strong><span>deal đang tìm người</span></div>
- <div><strong>👥</strong><span>Cùng mua</span></div>
-</section>
-
-<section class="explore-section" id="explore">
- <div class="section-heading">
-  <div><div class="eyebrow">CỘNG ĐỒNG</div><h2>Chọn deal mày thích</h2></div>
-  <button class="button button-outline" data-open-create>＋ Tạo deal</button>
- </div>
- <div class="discovery-tools">
-  <label class="search-box"><span>⌕</span><input id="dealSearch" type="search" placeholder="Tìm món hoặc quán…" autocomplete="off"><kbd>⌘ K</kbd></label>
- </div>
- <div class="category-row" aria-label="Lọc deal">
-  <button class="category-chip active" data-category="all">Tất cả</button>
-  <button class="category-chip" data-category="Đồ uống">🥤 Đồ uống</button>
-  <button class="category-chip" data-category="Món ăn">🍜 Món ăn</button>
- </div>
- <div class="results-meta"><span id="resultsCount">Đang tải…</span><span class="sort-label">MỚI NHẤT</span></div>
- <div class="deal-grid" id="dealGrid" aria-live="polite">
-  <div class="loading-card"><span class="loading-dot"></span>Đang tìm deal phù hợp…</div>
- </div>
- <div class="empty-state" id="emptyState" hidden>
-  <div class="empty-illustration">✳</div><h3>Chưa có deal nào.</h3><button class="button button-dark" data-open-create>Tạo deal đầu tiên <span>→</span></button>
- </div>
- <div class="load-error" id="loadError" hidden></div>
-</section>
-
-<section class="my-deals-section" id="myDeals">
- <div class="section-heading compact-heading"><div><div class="eyebrow">CỦA TAO</div><h2>Deal đã tạo</h2></div></div>
- <div id="myDealsGrid" class="my-deals-grid"><div class="my-deals-empty">Chưa có deal nào do mày khởi xướng trên thiết bị này.</div></div>
-</section>
+ <section id="inviteView" hidden>
+  <p class="eyebrow">BREAKFAST CLUB · LỜI RỦ</p>
+  <div id="inviteContent">
+   <p class="loading">Đang mở lời rủ…</p>
+  </div>
+  <p id="inviteError" class="error-text" hidden></p>
+ </section>
+ <p id="loadError" class="error-text" hidden></p>
 </main>
 
-<footer class="site-footer">
- <a class="brand" href="#"><span class="brand-mark">b<span>c</span></span><span class="brand-name">breakfast<span>club</span><small>DEAL PLATFORM</small></span></a>
- <p>Muốn gì, tạo deal đó.</p>
- <span>© 2026 Breakfast Club</span>
-</footer>
-
-<nav class="mobile-nav" aria-label="Điều hướng nhanh">
- <a href="#explore"><span>⌕</span>Khám phá</a>
- <button type="button" data-open-create><span>＋</span>Tạo deal</button>
- <a href="#myDeals"><span>◎</span>Deal của tôi</a>
-</nav>
+<footer class="footer"><span>breakfast club</span><span>Ăn ngon. Gọi hội.</span></footer>
 
 <div class="modal-backdrop" id="createModal" hidden>
  <section class="create-dialog" role="dialog" aria-modal="true" aria-labelledby="createTitle">
   <button class="modal-close" id="closeCreate" type="button" aria-label="Đóng">×</button>
-  <div class="eyebrow">START A DEAL / BẮT ĐẦU TỪ MỘT Ý TƯỞNG</div>
-  <h2 id="createTitle">Tạo deal mới</h2>
-  <p class="modal-intro" id="createIntro">Món gì? Quán nào?</p>
+  <p class="eyebrow">GỌI HỘI ĐI ĂN</p>
+  <h2 id="createTitle">Món gì ngon?</h2>
   <form id="createDealForm">
-   <input type="hidden" id="createOrigin" value="community">
-   <input type="hidden" id="dealKind" value="drink">
-   <div class="form-section-title">CHỌN LOẠI DEAL</div>
-   <div class="choice-type-grid" role="group" aria-label="Loại deal">
-    <button class="choice-type-btn active" type="button" data-deal-type="drink" aria-pressed="true"><span>🥤</span><b>Đồ uống</b><small>Brand + món signature</small></button>
-    <button class="choice-type-btn" type="button" data-deal-type="food" aria-pressed="false"><span>🍜</span><b>Món ăn</b><small>Quán đáng chọn + điểm đặc biệt</small></button>
+   <input type="hidden" id="dealCategory" value="Món ngon">
+   <input type="hidden" id="targetPeople" value="4">
+   <label class="field-label" for="dealTitle">Tên món <i>*</i></label>
+   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Phở bò tái">
+   <label class="field-label" for="dealShopName">Quán <i>*</i></label>
+   <input class="form-input" id="dealShopName" maxlength="100" required placeholder="Tên quán mày vừa ăn">
+   <label class="field-label" for="dealArea">Khu vực</label>
+   <input class="form-input" id="dealArea" maxlength="100" placeholder="Ví dụ: Vườn Lài">
+   <label class="field-label" for="dealDescription">Ghi chú <span>(không bắt buộc)</span></label>
+   <textarea class="form-input form-textarea" id="dealDescription" maxlength="500" rows="2" placeholder="Món này ngon ở điểm nào?"></textarea>
+   <div class="form-actions">
+    <button type="button" class="button button-light" id="cancelCreate">Thôi</button>
+    <button type="submit" class="button button-dark" id="submitDeal">Tạo lời rủ</button>
    </div>
-   <div class="form-section-title">MÓN MÀY MUỐN RỦ MỌI NGƯỜI</div>
-   <label class="field-label" id="dealTitleLabel" for="dealTitle">Tên thức uống cụ thể <i>*</i></label>
-   <input class="form-input" id="dealTitle" maxlength="100" required placeholder="Ví dụ: Trà ô long kem cheese">
-   <div class="form-two">
-    <div><label class="field-label" id="dealShopNameLabel" for="dealShopName">Thương hiệu <i>*</i></label><input class="form-input" id="dealShopName" maxlength="100" required placeholder="Ví dụ: Katinat, Phê La…"></div>
-    <div><label class="field-label" for="dealArea">Khu vực <i>*</i></label><input class="form-input" id="dealArea" maxlength="100" required placeholder="Ví dụ: Bình Thạnh, TP.HCM"></div>
-   </div>
-   <label class="field-label" for="dealReason">Điểm khiến món này đáng thử <i>*</i></label>
-   <select class="form-input" id="dealReason" required>
-    <option value="" selected disabled>Chọn lý do nổi bật…</option>
-    <option value="Món signature của thương hiệu">Món signature của thương hiệu</option>
-    <option value="Công thức hoặc hương vị riêng">Công thức hoặc hương vị riêng</option>
-    <option value="Thức uống đáng thử vì giá tốt">Đáng thử vì giá tốt</option>
-   </select>
-   <label class="field-label" for="dealDescription">Nói cụ thể hơn <i>*</i></label>
-   <textarea class="form-input form-textarea" id="dealDescription" maxlength="500" minlength="10" rows="2" required placeholder="Vị gì đặc biệt? Mày thích điểm nào?"></textarea>
-   <p class="field-hint" id="dealReasonHint">Nói bằng trải nghiệm thật. Đây là góc nhìn của người đề xuất.</p>
-   <div id="communityFields">
-    <div class="form-section-title">RỦ HỘI CÙNG MUA</div>
-    <div class="form-two">
-     <div><label class="field-label" for="targetPeople">Muốn rủ bao nhiêu người?</label><input class="form-input" id="targetPeople" type="number" min="2" max="10000" value="10"></div>
-     <div><label class="field-label" for="targetPrice">Giá mong muốn</label><input class="form-input" id="targetPrice" maxlength="80" placeholder="Ví dụ: dưới 35.000đ"></div>
-    </div>
-    <p class="field-hint">Chỉ là mục tiêu, chưa phải cam kết.</p>
-   </div>
-   <div class="form-consent"><span>◉</span><p>Ẩn danh · Không thu tiền trước.</p></div>
-   <div class="form-actions"><button type="button" class="button button-light" id="cancelCreate">Để sau</button><button type="submit" class="button button-dark" id="submitDeal">Tạo deal <span>→</span></button></div>
-   <div id="createMessage" class="form-message" role="status" aria-live="polite"></div>
+   <p id="createMessage" class="form-message" role="status" aria-live="polite"></p>
   </form>
  </section>
 </div>
