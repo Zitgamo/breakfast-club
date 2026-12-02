@@ -4,7 +4,7 @@ const html=readFileSync("index.html","utf8");
 const app=readFileSync("app.js","utf8");
 const config=readFileSync("config.js","utf8");
 const css=readFileSync("styles.css","utf8");
-const dealQualityMigration=readFileSync("supabase/migrations/20261202013000_community_deal_quality.sql","utf8");
+const dealQualityMigration=readFileSync("supabase/migrations/20261202013115_community_deal_quality.sql","utf8");
 const context={window:{}};
 vm.runInNewContext(config,context,{timeout:1000});
 const c=context.window.BREAKFAST_CONFIG;
