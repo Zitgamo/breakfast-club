@@ -5,19 +5,19 @@ const app=readFileSync("app.js","utf8");
 const css=readFileSync("styles.css","utf8");
 const config=readFileSync("config.js","utf8");
 
-for(const id of ["previewBanner","dealGrid","dealCount","emptyState","loadError","createModal","createDealForm","dealTitle","dealShopName","dealTargetPrice","dealOffer","dealArea","dealDescription","targetPeople","createMessage"]) {
+for(const id of ["previewBanner","dealGrid","dealCount","emptyState","loadError","createModal","createDealForm","dealTitle","dealShopName","dealTargetPrice","dealOffer","dealArea","dealDescription","targetPeople","createMessage","boardFilters","dealSearch","dealOriginFilter","dealOrigin","ownerModal","ownerDealsGrid","ownerEmpty","openOwnerDeals"]) {
   if(!html.includes('id="'+id+'"')) throw Error("Missing HTML element: "+id);
 }
-for(const asset of ["styles.css?v=20261202-14","app.js?v=20261202-14","config.js?v=20261202-11"]) {
+for(const asset of ["styles.css?v=20261202-15","app.js?v=20261202-15","config.js?v=20261202-11"]) {
   if(!html.includes(asset)) throw Error("Missing/versionless asset reference: "+asset);
 }
-for(const rpc of ['"get_deal_board"','"create_deal"','"join_deal"']) {
+for(const rpc of ['"get_deal_board"','"create_deal"','"join_deal"','"get_my_deals"','"update_deal_status"','"set_deal_discussion_url"']) {
   if(!app.includes(rpc)) throw Error("Missing Supabase RPC: "+rpc);
 }
-for(const required of ["data-join-deal","registerHeroClick","joined_by_me","interest_count","target_price","offer_price","p_target_people:targetDefault","p_target_price:","p_offer_price:"]) {
+for(const required of ["data-join-deal","registerHeroClick","joined_by_me","interest_count","target_price","offer_price","p_target_people:targetDefault","p_target_price:","p_offer_price:","creatorDealMap","rememberCreatorDeal","renderOwnerDeals","p_origin:origin","p_visitor_token:visitorToken()"]) {
   if(!app.includes(required)) throw Error("Missing click-to-demand behavior: "+required);
 }
-for(const copy of ["Thấy ngon thì bấm.","Đủ 10 lượt, đi deal.","Mỗi trình duyệt một lượt quan tâm.","BẤM ĐỂ QUAN TÂM","GIÁ NIÊM YẾT","ĐỀ XUẤT KHI ĐỦ 10 LƯỢT","Tặng 1 hột gà cho mỗi tô"]) {
+for(const copy of ["Thấy ngon thì bấm.","Đủ 10 lượt, đi deal.","Mỗi trình duyệt một lượt quan tâm.","BẤM ĐỂ QUAN TÂM","GIÁ NIÊM YẾT","Ý TƯỞNG ƯU ĐÃI ĐỀ XUẤT","Tặng 1 hột gà cho mỗi tô"]) {
   if(!(html+app).includes(copy)) throw Error("Missing product copy: "+copy);
 }
 for(const obsolete of ["Gọi hội","Gọi hội ăn món này","Đi cùng tao","Gửi lời rủ","inviteView","shareDeal"]) {
@@ -36,8 +36,8 @@ if(!html.includes('id="heroGallery"') || !html.includes('data-hero-food="pho"') 
 for(const selector of [".deal-cover",".deal-cover-image",".deal-progress",".deal-price",".deal-offer"]) {
   if(!css.includes(selector)) throw Error("Missing image-click board style: "+selector);
 }
-if(!app.includes('p_category:"Món ngon"') || !app.includes('p_origin:"community"')) throw Error("Community menu listing RPC parameters missing.");
+if(!app.includes('p_category:"Món ngon"') || !app.includes('p_origin:$("#dealOriginFilter").value') || !html.includes('data-board-origin="merchant"')) throw Error("Marketplace origin filters and listing parameters missing.");
 if(!config.includes("supabaseUrl") || !config.includes("supabaseAnonKey")) throw Error("Supabase public config missing.");
 const publicKey=config.match(/supabaseAnonKey:\s*"([^"]+)"/)?.[1];
 if(!publicKey || /service_role|secret/i.test(publicKey)) throw Error("Do not expose a Supabase secret or service-role key.");
-console.log("Static validation passed: photo-click interest, one-per-visitor tracking, 10-person target, list-price display, and no group-invite flow.");
+console.log("Static validation passed: community + merchant listings, source filters, owner workspace, click interest and no order/payment flow.");

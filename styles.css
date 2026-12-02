@@ -460,3 +460,49 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  .hero-photo-caption b{font-size:10px}
  .hero-photo-caption small{font-size:6px}
 }
+
+
+/* Marketplace board controls and private deal-owner workspace */
+.topbar-actions{display:flex;align-items:center;gap:9px}
+.board-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px}
+.board-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.board-filter{min-height:36px;padding:0 12px;border:1px solid #e4e7dd;border-radius:999px;background:#fffefa;color:#788276;font-size:10px;font-weight:800}
+.board-filter:hover{border-color:#aab99f;color:var(--green)}
+.board-filter.active{border-color:var(--green);background:var(--green);color:#fff}
+.board-search{display:block;flex:0 1 260px}
+.board-search input{width:100%;min-height:38px;padding:9px 13px;border:1px solid #e2e5db;border-radius:10px;background:#fffefa;color:var(--ink);font:500 11px var(--sans)}
+.board-search input:focus{outline:0;border-color:#8aa17f;box-shadow:0 0 0 3px #e6ede1}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.deal-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.deal-origin-pill,.deal-status-pill{display:inline-flex;align-items:center;min-height:23px;padding:4px 8px;border-radius:999px;background:#f0f2eb;color:#687467;font-size:8px;font-weight:800;letter-spacing:.04em}
+.deal-origin-pill.merchant{background:#f7e9dc;color:#8b5732}
+.deal-status-pill{background:#edf2e7;color:#4c6a4d;letter-spacing:0}
+.deal-discussion-link{display:inline-flex;margin-top:12px;color:var(--green);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.owner-dialog{position:relative;width:min(100%,650px);max-height:calc(100vh - 40px);overflow:auto;padding:31px 31px 27px;border:1px solid #e9e8df;border-radius:19px;background:#fffefa;box-shadow:0 24px 80px #0d1c1250}
+.owner-dialog h2{margin:0;font:800 30px var(--display);letter-spacing:-.06em}
+.owner-intro{margin:8px 0 19px;color:#839084;font-size:12px;line-height:1.65}
+.owner-deals-grid{display:grid;gap:12px}
+.owner-deal-card{padding:17px;border:1px solid #e5e8df;border-radius:13px;background:#fff}
+.owner-deal-heading{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.owner-deal-heading h3{margin:5px 0 4px;font:800 16px/1.25 var(--display);letter-spacing:-.03em}
+.owner-deal-heading p{margin:0;color:#8a9387;font-size:10px}
+.owner-deal-origin{color:#8a9387;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.owner-deal-field{margin-top:15px}
+.owner-deal-field label{display:block;margin-bottom:6px;color:#596558;font-size:10px;font-weight:800}
+.owner-deal-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.owner-deal-inline select,.owner-deal-inline input{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #e0e4d9;border-radius:8px;background:#fff;color:var(--ink);font:500 11px var(--sans)}
+.owner-deal-inline .button{min-height:40px;padding:0 13px;font-size:10px}
+.owner-deal-field small{display:block;margin-top:6px;color:#999f96;font-size:9px;line-height:1.5}
+.owner-empty{margin:12px 0 0;padding:20px;border:1px dashed #dfe4d9;border-radius:11px;color:#879184;font-size:12px;line-height:1.6;text-align:center}
+@media(max-width:700px){
+ .topbar-actions{gap:6px}
+ .topbar-actions .button{min-height:37px;padding:0 10px;font-size:10px}
+ .board-controls{align-items:stretch;flex-direction:column}
+ .board-search{flex:1 1 auto}
+ .board-filters{gap:6px}
+ .board-filter{min-height:34px;padding:0 10px;font-size:9px}
+ .owner-dialog{padding:27px 18px 20px}
+ .owner-deal-card{padding:13px}
+ .owner-deal-heading{flex-direction:column;gap:7px}
+ .deal-cover{height:260px}
+}

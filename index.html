@@ -13,18 +13,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261202-14">
+<link rel="stylesheet" href="styles.css?v=20261202-15">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\\/script>')}</script>
 <script src="config.js?v=20261202-11"></script>
-<script src="app.js?v=20261202-14" defer></script>
+<script src="app.js?v=20261202-15" defer></script>
 </head>
 <body>
 <div class="preview-banner" id="previewBanner" hidden>CHƯA KẾT NỐI ĐƯỢC DỮ LIỆU</div>
 
 <header class="topbar">
  <a class="brand" href="./" aria-label="Breakfast Club"><span class="brand-mark">bc</span><span>breakfast club</span></a>
- <button class="button button-dark header-cta" id="headerCreate" type="button" data-open-create>＋ Đăng món</button>
+ <div class="topbar-actions"><button class="button button-light header-cta" id="openOwnerDeals" type="button">Deal của tao</button><button class="button button-dark header-cta" id="headerCreate" type="button" data-open-create>＋ Đăng món</button></div>
 </header>
 
 <main class="page-shell">
@@ -49,8 +49,17 @@
 
  <section class="board-section" id="board">
   <div class="board-heading">
-   <div><p class="section-kicker">MÓN ĐANG GOM LƯỢT</p><h2>Chọn món mày muốn ăn</h2></div>
+   <div><p class="section-kicker">DEAL ĐANG TÌM NGƯỜI</p><h2>Chọn món / deal mày muốn quan tâm</h2></div>
    <span id="dealCount" class="deal-count"></span>
+  </div>
+  <div class="board-controls">
+   <div class="board-filters" id="boardFilters" role="group" aria-label="Lọc nguồn deal">
+    <button class="board-filter active" type="button" data-board-origin="all" aria-pressed="true">Tất cả</button>
+    <button class="board-filter" type="button" data-board-origin="community" aria-pressed="false">Cộng đồng đề xuất</button>
+    <button class="board-filter" type="button" data-board-origin="merchant" aria-pressed="false">Quán đăng</button>
+   </div>
+   <input id="dealOriginFilter" type="hidden" value="all">
+   <label class="board-search"><span class="sr-only">Tìm món, quán hoặc khu vực</span><input id="dealSearch" type="search" placeholder="Tìm món, quán, khu vực…" autocomplete="off"></label>
   </div>
   <div id="dealGrid" class="deal-grid" aria-live="polite">
    <div class="loading-card">Đang tải món…</div>
@@ -77,15 +86,15 @@
   <button class="modal-close" id="closeCreate" type="button" aria-label="Đóng">×</button>
   <p class="eyebrow"><span class="eyebrow-dot"></span> ĐỀ XUẤT MÓN</p>
   <h2 id="createTitle">Đăng món lên bảng</h2>
-  <p class="dialog-copy">Nhập giá quán đang bán, không tự đặt giá khuyến mãi.</p>
+  <p class="dialog-copy" id="createIntro">Nhập đúng giá niêm yết. Ưu đãi là ý tưởng để người đề xuất mang tới quán khi đủ lượt.</p>
   <form id="createDealForm">
-   <input type="hidden" id="dealCategory" value="Món ngon">
+   <input type="hidden" id="dealCategory" value="Món ngon">\n   <label class="field-label" for="dealOrigin">Loại tin đăng</label>\n   <select class="form-input" id="dealOrigin">\n    <option value="community">Thành viên đề xuất món, tìm người cùng quan tâm</option>\n    <option value="merchant">Quán / nhà cung cấp đăng ưu đãi</option>\n   </select>
    <input type="hidden" id="targetPeople" value="10">
 
    <label class="field-label" for="dealTitle">Tên món <i>*</i></label>
    <input class="form-input" id="dealTitle" minlength="4" maxlength="100" required placeholder="Ví dụ: Phở bò tái">
 
-   <label class="field-label" for="dealShopName">Tên quán <i>*</i></label>
+   <label class="field-label" id="dealShopNameLabel" for="dealShopName">Tên quán muốn thương lượng <i>*</i></label>
    <input class="form-input" id="dealShopName" minlength="2" maxlength="100" required placeholder="Tên quán đang bán món này">
 
    <label class="field-label" for="dealTargetPrice">Giá niêm yết <i>*</i></label>
@@ -94,7 +103,7 @@
    <label class="field-label" for="dealArea">Khu vực <span>(không bắt buộc)</span></label>
    <input class="form-input" id="dealArea" maxlength="100" placeholder="Ví dụ: Vườn Lài">
 
-   <label class="field-label" for="dealOffer">Ưu đãi muốn đề xuất khi đủ 10 lượt</label>
+   <label class="field-label" id="dealOfferLabel" for="dealOffer">Ưu đãi muốn đề xuất khi đủ 10 lượt</label>
    <input class="form-input" id="dealOffer" maxlength="80" value="Tặng 1 hột gà cho mỗi tô" placeholder="Ví dụ: Tặng 1 hột gà cho mỗi tô">
    <p class="field-hint">Đây là đề xuất để thương lượng, chưa phải ưu đãi quán đã xác nhận.</p>
 
@@ -103,13 +112,13 @@
 
    <div class="form-actions">
     <button type="button" class="button button-light" id="cancelCreate">Để sau</button>
-    <button type="submit" class="button button-dark" id="submitDeal">Đăng món <span>↗</span></button>
+    <button type="submit" class="button button-dark" id="submitDeal">Đăng lên bảng <span>↗</span></button>
    </div>
    <p id="createMessage" class="form-message" role="status" aria-live="polite"></p>
   </form>
  </section>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="ownerModal" hidden>\n <section class="owner-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">\n  <button class="modal-close" id="closeOwner" type="button" aria-label="Đóng">×</button>\n  <p class="eyebrow"><span class="eyebrow-dot"></span> WORKSPACE CHỦ DEAL</p>\n  <h2 id="ownerTitle">Deal của tao</h2>\n  <p class="owner-intro">Theo dõi lượt quan tâm, cập nhật giai đoạn thương lượng và thêm link trao đổi. Quyền quản lý nằm trên trình duyệt đã tạo deal.</p>\n  <div id="ownerDealsGrid" class="owner-deals-grid" hidden></div>\n  <p id="ownerEmpty" class="owner-empty">Đang tải deal…</p>\n </section>\n</div>\n\n<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
